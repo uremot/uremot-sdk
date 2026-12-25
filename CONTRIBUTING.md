@@ -5,7 +5,7 @@ release. Where a fix goes:
 
 | What is wrong | Where it is fixed |
 | --- | --- |
-| A description, an example, a field or an error | the contract, [`openapi.yaml`](openapi.yaml). It is generated from the API's own code, so open an issue and we change it there |
+| A description, an example, a field or an error | the contract, [`openapi.yaml`](openapi.yaml). It is generated from the API's own code, so open an issue and we change it there. A release takes it from the live API, `https://api.uremot.com/v1/openapi.yaml` |
 | The `Uremot` class, its retries or what a refused call says | [`overlay/`](overlay), one small file per language |
 | An example in a `docs/` folder | [`generator/`](generator) for TypeScript and Python, [`clients.sh`](clients.sh) for the others |
 | Anything else in the generated code | the generator's settings in [`clients.sh`](clients.sh), or the generator itself, [OpenAPI Generator](https://github.com/OpenAPITools/openapi-generator) |
@@ -25,5 +25,9 @@ read are sent again, and a lost desk action and a wait of over a minute are not.
 
 ## Releases
 
-[`.github/workflows/release.yml`](.github/workflows/release.yml) generates, tests and publishes all six with one version
-and one changelog. One language failing publishes none.
+[`.github/workflows/release.yml`](.github/workflows/release.yml) starts after each deploy of the API. When the contract the API
+serves has changed, it generates, tests and publishes all six with one version, once a maintainer approves. The release's notes
+say what changed. One language failing publishes none.
+
+A change that would break a program built on the last release, such as a renamed field, is refused
+([`next-version.sh`](next-version.sh)).
