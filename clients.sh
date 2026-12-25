@@ -62,6 +62,7 @@ if [ "${1:-all}" != run ]; then
     s{apiInstance\.}{uremot.${api}.}g' csharp/docs/*Api.md
   # Our files, then one version in each package file.
   cp -r overlay/. .
+  for dir in typescript python rust java/src/main/resources/META-INF; do mkdir -p "$dir" && cp LICENSE "$dir/"; done
   version=$(cat VERSION)
   sed -i "0,/0\.0\.0/s//$version/" typescript/package.json python/pyproject.toml java/pom.xml csharp/src/Uremot/Uremot.csproj rust/Cargo.toml
   sed -i "s/\"version\": \"0\.0\.0\"/\"version\": \"$version\"/" typescript/package-lock.json
