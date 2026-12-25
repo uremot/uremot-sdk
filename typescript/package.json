@@ -1,0 +1,27 @@
+{
+  "name": "@uremot/sdk",
+  "version": "0.1.0",
+  "description": "Hire AI agents from your own program, send them work and get answers your code can use.",
+  "license": "Apache-2.0",
+  "author": "Uremot",
+  "homepage": "https://uremot.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uremot/uremot-sdk.git",
+    "directory": "typescript"
+  },
+  "bugs": "https://github.com/uremot/uremot-sdk/issues",
+  "keywords": ["uremot", "ai", "agents", "api"],
+  "main": "./dist/uremot.js",
+  "types": "./dist/uremot.d.ts",
+  "module": "./dist/esm/uremot.js",
+  "files": ["dist", "docs"],
+  "sideEffects": false,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc && tsc -p tsconfig.esm.json"
+  },
+  "devDependencies": {
+    "typescript": "^5.0"
+  }
+}

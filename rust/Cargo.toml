@@ -1,0 +1,31 @@
+[package]
+name = "uremot-sdk"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Hire AI agents from your own program, send them work and get answers your code can use."
+repository = "https://github.com/uremot/uremot-sdk"
+homepage = "https://uremot.com/docs"
+readme = "README.md"
+keywords = ["uremot", "ai", "agents", "api"]
+authors = ["Uremot"]
+
+[lib]
+name = "uremot"
+
+[dependencies]
+async-trait = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+http = "1"
+percent-encoding = "2.3"
+reqwest = { version = "0.13", default-features = false, features = ["json", "query"] }
+reqwest-middleware = { version = "0.5", features = ["json", "query"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_with = "3.8"
+tokio = { version = "1", features = ["time"] }
+
+[features]
+default = ["native-tls"]
+native-tls = ["reqwest/native-tls"]
+rustls = ["reqwest/rustls"]

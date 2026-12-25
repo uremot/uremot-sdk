@@ -1,0 +1,26 @@
+# What the generator would write that we don't ship: its CI files, tests of its own, other build tools, and a copy of
+# the contract. Our package files come from overlay/.
+.github/
+.gitlab-ci.yml
+.travis.yml
+appveyor.yml
+git_push.sh
+api/openapi.yaml
+test/
+src/test/
+src/Uremot.Test/
+Uremot.sln
+build.gradle
+build.sbt
+gradle.properties
+settings.gradle
+gradle/
+gradlew
+gradlew.bat
+src/main/AndroidManifest.xml
+setup.py
+setup.cfg
+requirements.txt
+test-requirements.txt
+tox.ini
+README.md

@@ -1,0 +1,17 @@
+# ActionOutcome
+
+## Enum
+
+
+* `EXECUTED` (value: `"executed"`)
+
+* `FAILED` (value: `"failed"`)
+
+* `NOT_EXECUTED` (value: `"not_executed"`)
+
+* `UNRECOGNIZED` (value: `"unrecognized"`)
+
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+
