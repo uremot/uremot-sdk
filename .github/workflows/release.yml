@@ -7,7 +7,7 @@
 # Only `build` installs and builds anything. Each registry then has a job of its own that uploads the finished package
 # with no more rights than it needs, so no dependency's code ever runs where it could publish. npm, PyPI, crates.io and
 # NuGet trust this workflow's own GitHub identity, so no key is stored for them. Java's files go to a bucket of ours, which
-# needs the secrets MAVEN_BUCKET_KEY_ID and MAVEN_BUCKET_SECRET and the variable MAVEN_BUCKET_ENDPOINT.
+# needs the secrets MAVEN_BUCKET_KEY_ID, MAVEN_BUCKET_SECRET and MAVEN_BUCKET_ENDPOINT.
 name: Release SDK
 
 on:
@@ -215,7 +215,7 @@ jobs:
       - env:
           AWS_ACCESS_KEY_ID: ${{ secrets.MAVEN_BUCKET_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.MAVEN_BUCKET_SECRET }}
-          AWS_ENDPOINT_URL: ${{ vars.MAVEN_BUCKET_ENDPOINT }}
+          AWS_ENDPOINT_URL: ${{ secrets.MAVEN_BUCKET_ENDPOINT }}
           AWS_DEFAULT_REGION: auto
         run: |
           if [ "$PUBLISH" != true ]; then
