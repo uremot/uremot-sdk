@@ -14,11 +14,16 @@ fi
 IFS=. read -r major minor patch < VERSION
 curl -fsS --retry 5 --retry-all-errors -o deployed.yaml https://api.uremot.com/v1/openapi.yaml
 if ! cmp -s openapi.yaml deployed.yaml; then
-  # The clients send the customer's key to this address.
+  # The clients send the customer's key to this address, or to one that a single path or call names.
   servers() { sed -n '/^servers:/,/^paths:/p' "$1"; }
-  diff <(servers openapi.yaml) <(servers deployed.yaml) || { echo "::error::The API's address changed. That needs a person."; exit 1; }
-  # A new value in a list is no break. A renamed operation, type or tag is one: it renames a method or a class.
-  printf '%s err\n' api-operation-id-removed api-schema-removed api-tag-removed response-optional-property-removed > levels.txt
+  if ! diff <(servers openapi.yaml) <(servers deployed.yaml) || grep -nE '^ {4,6}servers:' deployed.yaml; then
+    echo "::error::The API's address changed. That needs a person."
+    exit 1
+  fi
+  # A new value in a list is no break, a value that is gone is one. So is a renamed operation, type or tag: it renames a
+  # method or a class.
+  printf '%s err\n' api-operation-id-removed api-schema-removed api-tag-removed response-optional-property-removed \
+    response-property-enum-value-removed > levels.txt
   echo "response-property-enum-value-added info" >> levels.txt
   oasdiff breaking /w/openapi.yaml /w/deployed.yaml --fail-on WARN --severity-levels /w/levels.txt
   oasdiff changelog /w/openapi.yaml /w/deployed.yaml --severity-levels /w/levels.txt -f markdown | sed 1d | cat -s > changes.md
@@ -41,7 +46,7 @@ for url in "https://registry.npmjs.org/@uremot%2fsdk/$version" "https://pypi.org
   "https://maven.uremot.com/com/uremot/uremot-sdk/$version/uremot-sdk-$version.pom"; do
   case $(curl -s --retry 3 -A uremot-sdk-release -o /dev/null -w '%{http_code}' "$url") in
     404) ;;
-    200) echo "::error::$version is already at $url. Finish the run that published it with 'Re-run failed jobs'."; exit 1 ;;
+    200) echo "::error::$version is already at $url. Finish the run that published it with 'Re-run failed jobs'. If its files can't be published, set VERSION to $version in a pull request, and the next run takes the version after it."; exit 1 ;;
     *) echo "::error::Can't tell whether $version is at $url. Start the workflow again."; exit 1 ;;
   esac
 done
