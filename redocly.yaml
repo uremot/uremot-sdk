@@ -1,0 +1,29 @@
+# Lints the public API's contract: redocly lint openapi.yaml
+extends:
+  - recommended
+rules:
+  info-license: off
+  operation-4xx-response: error
+  operation-description: error
+  operation-operationId: error
+  parameter-description: error
+  no-unused-components: error
+  no-invalid-media-type-examples: error
+  no-ambiguous-paths: off
+  rule/field-has-description:
+    subject:
+      type: Schema
+      property: description
+    where:
+      - subject:
+          type: SchemaProperties
+        assertions:
+          defined: true
+    assertions:
+      defined: true
+  rule/operation-has-example:
+    subject:
+      type: MediaType
+      property: example
+    assertions:
+      defined: true

@@ -1,0 +1,9 @@
+import { Uremot{{#requiredParams}}{{#isModel}}, type {{{dataType}}}{{/isModel}}{{/requiredParams}} } from '{{npmName}}';
+
+const uremot = new Uremot(); // reads UREMOT_API_KEY
+{{#requiredParams}}
+// {{{dataType}}}{{#unescapedDescription}}: {{{unescapedDescription}}}{{/unescapedDescription}}
+const {{paramName}}{{#isModel}}: {{{dataType}}}{{/isModel}} = {{#isString}}"{{{example}}}"{{/isString}}{{^isString}}{{{example}}}{{/isString}};
+{{/requiredParams}}
+const data = await uremot.{{#lambda.lowercase}}{{baseName}}{{/lambda.lowercase}}.{{{operationId}}}({{#requiredParams}}{{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}});
+console.log(data);

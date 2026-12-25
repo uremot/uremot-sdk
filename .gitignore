@@ -1,0 +1,17 @@
+/usecase/logs/
+/usecase/**/node_modules/
+/usecase/**/target/
+/usecase/**/cls/
+/usecase/**/cp.txt
+/usecase/**/bin/
+/usecase/**/obj/
+/usecase/**/bun.lock
+/usecase/**/go.sum
+/usecase/**/Cargo.lock
+/typescript/node_modules/
+/typescript/dist/
+/csharp/src/Uremot/bin/
+/csharp/src/Uremot/obj/
+/rust/target/
+__pycache__/
+/dist/

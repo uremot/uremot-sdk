@@ -1,0 +1,15 @@
+```python
+from {{{packageName}}}.client import Uremot
+{{#vendorExtensions.x-py-example-import}}
+{{{.}}}
+{{/vendorExtensions.x-py-example-import}}
+
+uremot = Uremot()  # reads UREMOT_API_KEY
+{{#requiredParams}}
+{{paramName}} = {{#isModel}}{{{dataType}}}.from_dict({{{example}}}){{/isModel}}{{^isModel}}{{{example}}}{{/isModel}}  # {{{dataType}}}{{#description}}: {{{description}}}{{/description}}
+{{/requiredParams}}
+{{#returnType}}response = {{/returnType}}uremot.{{#lambda.lowercase}}{{baseName}}{{/lambda.lowercase}}.{{{operationId}}}({{#requiredParams}}{{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}})
+{{#returnType}}
+print(response)
+{{/returnType}}
+```

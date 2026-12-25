@@ -1,0 +1,2810 @@
+openapi: 3.1.0
+info:
+  title: Uremot API
+  description: |-
+    Hire AI agents from your own program, send them work and get answers your code can use.
+
+    Each agent works on its own desk, a computer with a screen that people can watch. You send it a message in plain words. It answers when it is done, with JSON in the shape you asked for.
+
+    **Keys.** Create one in the Uremot Console under Settings, API Keys. Use a service account for a server or a pipeline; it needs a paid plan. Use a personal key to try things yourself. A key works in one workspace. Keep it on your server, never in a web page or an app.
+
+    **What a key may do.** Each operation names the scope it needs. `:read` lets a key look, `:write` lets it change things and includes `:read`. A key sees only what belongs to it: the agents it hired and their messages, and the Instances it launched. A personal key also reaches the other Instances of its person.
+
+    **Trying again.** Creating calls take an `idempotency_key`, so sending one again is safe. One key hires and launches at most 1,000 times within a day.
+
+    **What can change.** New fields, new values in a list and new error codes can appear at any time, so ignore what you do not know. Nothing is renamed or removed within `/v1`.
+  contact:
+    name: Uremot support
+    url: https://uremot.com
+  version: 0.1.0
+servers:
+- url: https://api.uremot.com
+  description: Uremot
+paths:
+  /v1/me:
+    get:
+      tags:
+      - me
+      summary: Check a key
+      description: |-
+        Says which key this is and what it may do. Call it first to check a key.
+
+        Any key may call this.
+      operationId: me_get
+      responses:
+        '200':
+          description: The key, its owner and its access.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+              example:
+                id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                kind: service_account
+                name: Help desk
+                scopes:
+                - agents:write
+                - messages:write
+                - instances:read
+                workspace:
+                  id: 0f1e2d3c-4b5a-4968-8776-655443322110
+                  name: Acme Support
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/agents:
+    get:
+      tags:
+      - agents
+      summary: List agents
+      description: |-
+        Lists your agents, newest first.
+
+        Needs `agents:read`.
+      operationId: agents_list
+      parameters:
+      - name: status
+        in: query
+        description: Only agents with this status.
+        required: false
+        schema:
+          $ref: '#/components/schemas/AgentStatus'
+      - name: cursor
+        in: query
+        description: 'Where to continue: `next_cursor` of the page before. Leave it out for the first page.'
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: How many to return, 1 to 100.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: One page of agents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentPage'
+              example:
+                items:
+                - connection: anthropic-prod
+                  created_at: '2026-12-24T09:00:00Z'
+                  effort: null
+                  harness: claude-code
+                  hired_by:
+                    id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                    kind: service_account
+                    name: Help desk
+                  id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                  instance_id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                  instructions: You sort support tickets for Acme.
+                  model: null
+                  name: Ada
+                  retired_at: null
+                  state: idle
+                  status: active
+                next_cursor: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: agents:read
+    post:
+      tags:
+      - agents
+      summary: Hire an agent
+      description: |-
+        Hires an agent and gives it a desk. The agent is ready to receive messages at once; its desk starts in the background, usually within a minute.
+
+        Only four fields are required, and `model` too when the connection has no default one. Without the others it runs on Uremot Cloud, on a UremotOS desk of the smallest size that sleeps when idle.
+
+        Send the same `idempotency_key` again if you did not get an answer: you get the agent you already hired, never a second one. If you retired it since, use a new key.
+
+        Needs `agents:write`.
+      operationId: agents_hire
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HireAgent'
+            example:
+              connection: anthropic-prod
+              idempotency_key: support-agent
+              instructions: You sort support tickets for Acme.
+              name: Ada
+        required: true
+      responses:
+        '201':
+          description: The agent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+              example:
+                connection: anthropic-prod
+                created_at: '2026-12-24T09:00:00Z'
+                effort: null
+                harness: claude-code
+                hired_by:
+                  id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                  kind: service_account
+                  name: Help desk
+                id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                instance_id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                instructions: You sort support tickets for Acme.
+                model: null
+                name: Ada
+                retired_at: null
+                state: starting
+                status: active
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: agents:write
+  /v1/agents/{agent_id}:
+    get:
+      tags:
+      - agents
+      summary: Read an agent
+      description: |-
+        Reads one agent: what it is doing, its instructions and its desk.
+
+        Needs `agents:read`.
+      operationId: agents_get
+      parameters:
+      - name: agent_id
+        in: path
+        description: The agent's id.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The agent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+              example:
+                connection: anthropic-prod
+                created_at: '2026-12-24T09:00:00Z'
+                effort: null
+                harness: claude-code
+                hired_by:
+                  id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                  kind: service_account
+                  name: Help desk
+                id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                instance_id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                instructions: You sort support tickets for Acme.
+                model: null
+                name: Ada
+                retired_at: null
+                state: idle
+                status: active
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: agents:read
+    patch:
+      tags:
+      - agents
+      summary: Change an agent
+      description: |-
+        Changes an agent. Only the fields you send change. They take effect the next time its desk starts; the name changes at once.
+
+        Needs `agents:write`.
+      operationId: agents_update
+      parameters:
+      - name: agent_id
+        in: path
+        description: The agent's id.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAgent'
+            example:
+              model: sonnet
+        required: true
+      responses:
+        '200':
+          description: The agent after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+              example:
+                connection: anthropic-prod
+                created_at: '2026-12-24T09:00:00Z'
+                effort: null
+                harness: claude-code
+                hired_by:
+                  id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                  kind: service_account
+                  name: Help desk
+                id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                instance_id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                instructions: You sort support tickets for Acme.
+                model: sonnet
+                name: Ada
+                retired_at: null
+                state: idle
+                status: active
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: agents:write
+  /v1/agents/{agent_id}/retire:
+    post:
+      tags:
+      - agents
+      summary: Retire an agent
+      description: |-
+        Ends an agent for good and archives its desk with the files on it. This cannot be undone. Agents it hired itself stay, unless you say otherwise.
+
+        Retiring an agent that is already retired succeeds. You can still read it for 90 days.
+
+        Needs `agents:write`.
+      operationId: agents_retire
+      parameters:
+      - name: agent_id
+        in: path
+        description: The agent's id.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetireAgent'
+            example:
+              subagents: keep
+        required: true
+      responses:
+        '200':
+          description: The retired agent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+              example:
+                connection: anthropic-prod
+                created_at: '2026-12-24T09:00:00Z'
+                effort: null
+                harness: claude-code
+                hired_by:
+                  id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                  kind: service_account
+                  name: Help desk
+                id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                instance_id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                instructions: You sort support tickets for Acme.
+                model: null
+                name: Ada
+                retired_at: '2026-12-31T17:00:00Z'
+                state: unknown
+                status: retired
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: agents:write
+  /v1/messages:
+    get:
+      tags:
+      - messages
+      summary: List messages
+      description: |-
+        Lists the messages between you and one agent, newest first. That includes what the agent wrote on the way to an answer.
+
+        Needs `messages:read`.
+      operationId: messages_list
+      parameters:
+      - name: agent_id
+        in: query
+        description: The agent whose messages to list.
+        required: true
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        description: 'Where to continue: `next_cursor` of the page before. Leave it out for the first page.'
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: How many to return, 1 to 100.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: One page of messages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePage'
+              example:
+                items:
+                - agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                  answer:
+                    note: Reproduced on the staging desk.
+                    reason: null
+                    ref: https://github.com/acme/app/pull/318
+                    state: done
+                    updated_at: '2026-12-24T09:11:42Z'
+                  created_at: '2026-12-24T09:05:00Z'
+                  error: null
+                  id: 5d1f8b3c-0a2e-4c6d-8e9f-7a6b5c4d3e2f
+                  reply_to: null
+                  sender:
+                    id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                    kind: service_account
+                    name: Help desk
+                  text: 'Sort ticket 4812: the export button does nothing.'
+                next_cursor: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: messages:read
+    post:
+      tags:
+      - messages
+      summary: Send a message
+      description: |-
+        Sends an agent a message and returns at once. The agent wakes if its desk sleeps, works on it, and answers. Read the answer with `messages.get`. If someone stopped its desk, this is refused with `agent_stopped`: call `instances.start` first.
+
+        Give `result_schema` to get an answer your code can use: the agent must then answer with JSON of that shape.
+
+        Send the same `idempotency_key` again if you did not get a response: you get the message you already sent, never a second one.
+
+        Needs `messages:write`.
+      operationId: messages_send
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessage'
+            example:
+              agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+              idempotency_key: ticket-4812
+              result_schema:
+                properties:
+                  category:
+                    enum:
+                    - bug
+                    - billing
+                    - question
+                  reply:
+                    type: string
+                required:
+                - category
+                - reply
+                type: object
+              text: 'Sort ticket 4812: the export button does nothing.'
+        required: true
+      responses:
+        '201':
+          description: The message, with an open answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                answer:
+                  note: null
+                  reason: null
+                  ref: null
+                  state: open
+                  updated_at: null
+                created_at: '2026-12-24T09:05:00Z'
+                error: null
+                id: 5d1f8b3c-0a2e-4c6d-8e9f-7a6b5c4d3e2f
+                reply_to: null
+                sender:
+                  id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                  kind: service_account
+                  name: Help desk
+                text: 'Sort ticket 4812: the export button does nothing.'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: messages:write
+  /v1/messages/{message_id}:
+    get:
+      tags:
+      - messages
+      summary: Read a message and its answer
+      description: |-
+        Reads one message and its answer.
+
+        Agents often need minutes, so read it again every 5 to 10 seconds while `answer.state` is `open` or `working`.
+
+        An agent may never answer, so set a limit of your own. When it passes, look at the `state` of the agent, or send a new message.
+
+        Needs `messages:read`.
+      operationId: messages_get
+      parameters:
+      - name: message_id
+        in: path
+        description: The message's id.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The message and its answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                answer:
+                  note: Reproduced on the staging desk.
+                  reason: null
+                  ref: https://github.com/acme/app/pull/318
+                  result:
+                    category: bug
+                    reply: Thanks for the report. The fix ships today.
+                  state: done
+                  updated_at: '2026-12-24T09:11:42Z'
+                created_at: '2026-12-24T09:05:00Z'
+                error: null
+                id: 5d1f8b3c-0a2e-4c6d-8e9f-7a6b5c4d3e2f
+                reply_to: null
+                sender:
+                  id: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                  kind: service_account
+                  name: Help desk
+                text: 'Sort ticket 4812: the export button does nothing.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: messages:read
+  /v1/instances:
+    get:
+      tags:
+      - instances
+      summary: List Instances
+      description: |-
+        Lists your Instances, newest first, your agents' desks included. A computer someone shares with you is not an Instance here.
+
+        Needs `instances:read`.
+      operationId: instances_list
+      parameters:
+      - name: kind
+        in: query
+        description: Only desks, or only services.
+        required: false
+        schema:
+          $ref: '#/components/schemas/InstanceKind'
+      - name: status
+        in: query
+        description: Only Instances with this status.
+        required: false
+        schema:
+          $ref: '#/components/schemas/InstanceStatus'
+      - name: cursor
+        in: query
+        description: 'Where to continue: `next_cursor` of the page before. Leave it out for the first page.'
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: How many to return, 1 to 100.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: One page of Instances.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstancePage'
+              example:
+                items:
+                - agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                  app:
+                    id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                    name: UremotOS
+                    version: 1.46.0
+                  compute_id: null
+                  created_at: '2026-12-24T09:00:00Z'
+                  error: null
+                  id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                  kind: desk
+                  name: Ada
+                  region: eu
+                  size: small
+                  sleep_when_idle: true
+                  slug: ada
+                  state: running
+                  status: active
+                next_cursor: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: instances:read
+    post:
+      tags:
+      - instances
+      summary: Launch an Instance
+      description: |-
+        Launches an App as an Instance without an agent: a database, a service or an empty desk. To get an agent with a desk, use `agents.hire`.
+
+        Without `compute_id` it runs on Uremot Cloud, which runs desks only. A service needs `compute_id`, one of your shared machines.
+
+        Send the same `idempotency_key` again if you did not get a response: you get the Instance you already launched, never a second one.
+
+        Needs `instances:write`.
+      operationId: instances_launch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaunchInstance'
+            example:
+              app_id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+              compute_id: 6f5e4d3c-2b1a-4098-8776-554433221100
+              idempotency_key: pr-318-db
+              name: pr-318-db
+              secrets:
+                POSTGRES_PASSWORD: ci-db-password
+              slug: pr-318-db
+        required: true
+      responses:
+        '201':
+          description: The Instance, starting in the background.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instance'
+              example:
+                agent_id: null
+                app:
+                  id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                  name: PostgreSQL
+                  version: 18.1.0
+                compute_id: 6f5e4d3c-2b1a-4098-8776-554433221100
+                created_at: '2026-12-24T09:00:00Z'
+                error: null
+                id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                kind: service
+                name: pr-318-db
+                region: null
+                size: null
+                sleep_when_idle: false
+                slug: pr-318-db
+                state: starting
+                status: active
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: instances:write
+  /v1/instances/{instance_id}:
+    get:
+      tags:
+      - instances
+      summary: Read an Instance
+      description: |-
+        Reads one Instance: whether it runs, where, and what is wrong if it does not.
+
+        Needs `instances:read`.
+      operationId: instances_get
+      parameters:
+      - name: instance_id
+        in: path
+        description: The Instance's id.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The Instance.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instance'
+              example:
+                agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                app:
+                  id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                  name: UremotOS
+                  version: 1.46.0
+                compute_id: null
+                created_at: '2026-12-24T09:00:00Z'
+                error: null
+                id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                kind: desk
+                name: Ada
+                region: eu
+                size: small
+                sleep_when_idle: true
+                slug: ada
+                state: running
+                status: active
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: instances:read
+  /v1/instances/{instance_id}/start:
+    post:
+      tags:
+      - instances
+      summary: Start an Instance
+      description: |-
+        Starts a stopped or sleeping Instance and returns at once. Read `state` to see when it runs. You rarely need this for an agent: a message wakes a sleeping desk by itself.
+
+        Needs `instances:write`.
+      operationId: instances_start
+      parameters:
+      - name: instance_id
+        in: path
+        description: The Instance's id.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The Instance, starting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instance'
+              example:
+                agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                app:
+                  id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                  name: UremotOS
+                  version: 1.46.0
+                compute_id: null
+                created_at: '2026-12-24T09:00:00Z'
+                error: null
+                id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                kind: desk
+                name: Ada
+                region: eu
+                size: small
+                sleep_when_idle: true
+                slug: ada
+                state: starting
+                status: active
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: instances:write
+  /v1/instances/{instance_id}/stop:
+    post:
+      tags:
+      - instances
+      summary: Stop an Instance
+      description: |-
+        Stops an Instance and keeps its files. What runs in it ends. A stopped desk stays stopped until something starts it.
+
+        Needs `instances:write`.
+      operationId: instances_stop
+      parameters:
+      - name: instance_id
+        in: path
+        description: The Instance's id.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The Instance, stopping.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instance'
+              example:
+                agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                app:
+                  id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                  name: UremotOS
+                  version: 1.46.0
+                compute_id: null
+                created_at: '2026-12-24T09:00:00Z'
+                error: null
+                id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                kind: desk
+                name: Ada
+                region: eu
+                size: small
+                sleep_when_idle: true
+                slug: ada
+                state: stopping
+                status: active
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: instances:write
+  /v1/instances/{instance_id}/archive:
+    post:
+      tags:
+      - instances
+      summary: Archive an Instance
+      description: |-
+        Ends an Instance for good, with its files. This cannot be undone. Archiving an agent's desk also retires the agent, so that needs `agents:write` as well.
+
+        Archiving it again succeeds and changes nothing. You can still read it for 90 days.
+
+        Needs `instances:write`.
+      operationId: instances_archive
+      parameters:
+      - name: instance_id
+        in: path
+        description: The Instance's id.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The archived Instance.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instance'
+              example:
+                agent_id: 7b0c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e
+                app:
+                  id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                  name: UremotOS
+                  version: 1.46.0
+                compute_id: null
+                created_at: '2026-12-24T09:00:00Z'
+                error: null
+                id: 2c9e4a10-6b7d-4e8f-9a0b-1c2d3e4f5a6b
+                kind: desk
+                name: Ada
+                region: eu
+                size: small
+                sleep_when_idle: true
+                slug: ada
+                state: stopped
+                status: archived
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: instances:write
+  /v1/desks/{instance_id}/screenshot:
+    post:
+      tags:
+      - desks
+      summary: Take a screenshot
+      description: |-
+        Takes a picture of a desk as it is now. The desk must be running.
+
+        A large screen can be too much for `png`. You then get `frame_too_large`: ask for `jpeg`.
+
+        Needs `desks:read`.
+      operationId: desks_screenshot
+      parameters:
+      - name: instance_id
+        in: path
+        description: The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TakeScreenshot'
+            example:
+              format: jpeg
+        required: true
+      responses:
+        '200':
+          description: The picture.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Screenshot'
+              example:
+                captured_at: '2026-12-24T09:06:10Z'
+                format: jpeg
+                height: 800
+                image: /9j/4AAQSkZJRg==
+                width: 1280
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: desks:read
+  /v1/desks/{instance_id}/act:
+    post:
+      tags:
+      - desks
+      summary: Use the mouse and keyboard
+      description: |-
+        Uses the mouse, keyboard and clipboard of a desk: up to 16 actions, in order.
+
+        Coordinates are pixels in a screenshot you took. Send its size as `screen`. If an action fails, the ones after it are not done, and `results` says how far it got. If the desk does not reply in time, you get `outcome_unknown`: take a screenshot before you try again, since the actions may have been done. If the shape of the screen changed, you get `screen_changed`: take a new screenshot.
+
+        Needs `desks:write`.
+      operationId: desks_act
+      parameters:
+      - name: instance_id
+        in: path
+        description: The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Act'
+            example:
+              actions:
+              - kind: left_click
+                x: 412
+                y: 230
+              - kind: type_text
+                text: INV-2041
+              screen:
+                height: 800
+                width: 1280
+        required: true
+      responses:
+        '200':
+          description: What became of each action.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActResults'
+              example:
+                results:
+                - error: null
+                  outcome: executed
+                - error: null
+                  outcome: executed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: desks:write
+  /v1/desks/{instance_id}/read-clipboard:
+    post:
+      tags:
+      - desks
+      summary: Read the clipboard
+      description: |-
+        Reads the text on the clipboard of a desk. It can hold anything copied there, passwords included, so it needs write access.
+
+        Needs `desks:write`.
+      operationId: desks_read_clipboard
+      parameters:
+      - name: instance_id
+        in: path
+        description: The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The text.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Clipboard'
+              example:
+                text: REF-88213
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-uremot-scope: desks:write
+  /v1/apps:
+    get:
+      tags:
+      - apps
+      summary: List Apps
+      description: |-
+        Lists the Apps you can use for a desk or a service: those of the Marketplace and those of your organization.
+
+        Any key may call this.
+      operationId: apps_list
+      parameters:
+      - name: cursor
+        in: query
+        description: 'Where to continue: `next_cursor` of the page before. Leave it out for the first page.'
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: How many to return, 1 to 100.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: One page of Apps.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppPage'
+              example:
+                items:
+                - description: A Linux desktop for agents.
+                  id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                  kind: desk
+                  name: UremotOS
+                  publisher: Uremot
+                  runs_on_cloud: true
+                  variants:
+                  - name: Desktop
+                  version: 1.46.0
+                next_cursor: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/regions:
+    get:
+      tags:
+      - regions
+      summary: List regions and sizes
+      description: |-
+        Lists the regions of Uremot Cloud and the sizes a desk can have in each.
+
+        Any key may call this.
+      operationId: regions_list
+      parameters:
+      - name: cursor
+        in: query
+        description: 'Where to continue: `next_cursor` of the page before. Leave it out for the first page.'
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: How many to return, 1 to 100.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: One page of regions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionPage'
+              example:
+                items:
+                - id: eu
+                  name: EU
+                  sizes:
+                  - disk_gb: 40
+                    memory_gb: 4.0
+                    name: small
+                    vcpus: 2
+                next_cursor: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/computes:
+    get:
+      tags:
+      - computes
+      summary: List your machines
+      description: |-
+        Lists the machines of your own that you may run on: those shared with the workspace.
+
+        Any key may call this.
+      operationId: computes_list
+      parameters:
+      - name: cursor
+        in: query
+        description: 'Where to continue: `next_cursor` of the page before. Leave it out for the first page.'
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: How many to return, 1 to 100.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: One page of machines.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputePage'
+              example:
+                items:
+                - id: 6f5e4d3c-2b1a-4098-8776-554433221100
+                  name: office-server
+                  online: true
+                  sizes:
+                  - small
+                  - medium
+                next_cursor: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/connections:
+    get:
+      tags:
+      - connections
+      summary: List connections
+      description: |-
+        Lists the connections and variables your agents reach, by name. A value is never shown.
+
+        Any key may call this.
+      operationId: connections_list
+      parameters:
+      - name: cursor
+        in: query
+        description: 'Where to continue: `next_cursor` of the page before. Leave it out for the first page.'
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: How many to return, 1 to 100.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: One page of connections.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionPage'
+              example:
+                items:
+                - kind: model_provider
+                  name: anthropic-prod
+                  provider: anthropic
+                - kind: variable
+                  name: ci-db-password
+                  provider: null
+                next_cursor: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/models:
+    get:
+      tags:
+      - models
+      summary: List models
+      description: |-
+        Lists the models an agent can run with a connection, and the values of `effort` each one takes. The connection decides the harness, as in a hire, so the first model always fits a hire with it.
+
+        The list helps you choose and doesn't limit a hire: a new model can be out before the list has it. In a real product, hire with an exact model id, so cost and quality don't change when a default or a moving name does. The models of `opencode` come from models.dev and may be up to 15 minutes old.
+
+        Any key may call this.
+      operationId: models_list
+      parameters:
+      - name: connection
+        in: query
+        description: The name of a model's connection, from `connections.list`.
+        required: true
+        schema:
+          type: string
+      - name: harness
+        in: query
+        description: 'Only for a connection that runs on two harnesses: an Anthropic or an OpenAI API key runs on `opencode` too. Default: the harness a hire with it runs.'
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        description: 'Where to continue: `next_cursor` of the page before. Leave it out for the first page.'
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: How many to return, 1 to 100.
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: One page of models.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelPage'
+              example:
+                items:
+                - efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  exact_id: claude-opus-5-6
+                  harness: claude-code
+                  id: opus
+                  name: Opus
+                - efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  exact_id: claude-sonnet-5-6
+                  harness: claude-code
+                  id: sonnet
+                  name: Sonnet
+                next_cursor: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  schemas:
+    Act:
+      type: object
+      description: The actions to do.
+      required:
+      - screen
+      - actions
+      properties:
+        screen:
+          type: object
+          description: The size of the screenshot your coordinates are from.
+          required:
+          - width
+          - height
+          properties:
+            width:
+              type: integer
+              format: int32
+              description: Its width.
+              minimum: 1
+            height:
+              type: integer
+              format: int32
+              description: Its height.
+              minimum: 1
+          additionalProperties: false
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Action'
+          description: 1 to 16 actions, done in order.
+          maxItems: 16
+          minItems: 1
+      additionalProperties: false
+    ActResults:
+      type: object
+      description: What became of the actions.
+      required:
+      - results
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActionResult'
+          description: One for each action, in the same order.
+    Action:
+      oneOf:
+      - $ref: '#/components/schemas/LeftClick'
+      - $ref: '#/components/schemas/RightClick'
+      - $ref: '#/components/schemas/MiddleClick'
+      - $ref: '#/components/schemas/DoubleClick'
+      - $ref: '#/components/schemas/MouseMove'
+      - $ref: '#/components/schemas/Drag'
+      - $ref: '#/components/schemas/Scroll'
+      - $ref: '#/components/schemas/TypeText'
+      - $ref: '#/components/schemas/PressKey'
+      - $ref: '#/components/schemas/SetClipboard'
+      description: One thing to do on a desk. `kind` says which.
+      discriminator:
+        propertyName: kind
+        mapping:
+          double_click: '#/components/schemas/DoubleClick'
+          drag: '#/components/schemas/Drag'
+          key: '#/components/schemas/PressKey'
+          left_click: '#/components/schemas/LeftClick'
+          middle_click: '#/components/schemas/MiddleClick'
+          mouse_move: '#/components/schemas/MouseMove'
+          right_click: '#/components/schemas/RightClick'
+          scroll: '#/components/schemas/Scroll'
+          set_clipboard: '#/components/schemas/SetClipboard'
+          type_text: '#/components/schemas/TypeText'
+    ActionOutcome:
+      type: string
+      description: 'What became of an action. `executed`: done. `failed`: tried, and it failed. `not_executed`: not tried, because one before it failed.'
+      enum:
+      - executed
+      - failed
+      - not_executed
+    ActionResult:
+      type: object
+      description: What became of one action.
+      required:
+      - outcome
+      - error
+      properties:
+        outcome:
+          $ref: '#/components/schemas/ActionOutcome'
+          description: What became of it.
+        error:
+          oneOf:
+          - $ref: '#/components/schemas/Problem'
+          - type: 'null'
+          description: Why it failed. `null` when it did not.
+    Agent:
+      type: object
+      description: An AI that works on its own desk.
+      required:
+      - id
+      - name
+      - status
+      - state
+      - instructions
+      - connection
+      - harness
+      - model
+      - effort
+      - instance_id
+      - hired_by
+      - created_at
+      - retired_at
+      properties:
+        id:
+          type: string
+          description: The agent's id.
+        name:
+          type: string
+          description: Its name, unique in your organization.
+        status:
+          $ref: '#/components/schemas/AgentStatus'
+          description: Whether it still exists.
+        state:
+          $ref: '#/components/schemas/AgentState'
+          description: What it is doing.
+        instructions:
+          type:
+          - string
+          - 'null'
+          description: Its role, in your words.
+        connection:
+          type:
+          - string
+          - 'null'
+          description: The connection it signs in to its model with.
+        harness:
+          type:
+          - string
+          - 'null'
+          description: The program that runs it, such as `claude-code`, `codex` or `opencode`.
+        model:
+          type:
+          - string
+          - 'null'
+          description: 'Its model, as its provider names it. `null`: the harness picks one.'
+        effort:
+          type:
+          - string
+          - 'null'
+          description: 'How hard its model thinks, such as `high`. `null`: the default of the model.'
+        instance_id:
+          type:
+          - string
+          - 'null'
+          description: Its desk. Use it with `instances` and `desks`.
+        hired_by:
+          $ref: '#/components/schemas/Party'
+          description: 'Who hired it: you, or one of your agents.'
+        created_at:
+          type: string
+          format: date-time
+          description: When it was hired.
+        retired_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When it was retired.
+    AgentPage:
+      type: object
+      description: One page of agents.
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Agent'
+          description: The agents on this page.
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: Send it as `cursor` for the next page. `null` on the last page.
+    AgentState:
+      type: string
+      description: 'What the agent is doing. `working`: it is on something. `idle`: it waits for a message. `blocked`: it cannot go on by itself, for example it needs a person to sign in, or its start is stuck. `starting`: its desk is on its way up. `unknown`: nothing is known right now, for example because its desk is off or cannot be reached, or because the agent is paused.'
+      enum:
+      - working
+      - idle
+      - blocked
+      - starting
+      - unknown
+    AgentStatus:
+      type: string
+      description: 'Whether the agent still exists. `active`: it can work. `retired`: it ended for good.'
+      enum:
+      - active
+      - retired
+    Answer:
+      type: object
+      description: 'What the agent answered. This is the agent''s own word: check what matters before you act on it.'
+      required:
+      - state
+      - note
+      - ref
+      - reason
+      - updated_at
+      properties:
+        state:
+          $ref: '#/components/schemas/AnswerState'
+          description: How far the answer is.
+        result:
+          description: 'The JSON the agent answered with, up to 32 KB. It has the shape of your `result_schema` if you gave one. Left out when there is none, and in `messages.list`: read it with `messages.get`.'
+        note:
+          type:
+          - string
+          - 'null'
+          description: A short note from the agent.
+        ref:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: A link to the work, such as a pull request.
+        reason:
+          type:
+          - string
+          - 'null'
+          description: A fixed word for why no answer will come, such as `agent_retired`. New ones can appear.
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the answer last changed.
+    AnswerState:
+      type: string
+      description: 'How far the answer is. `open`: no answer yet. `working`: the agent is on it. `done`: finished. `declined`: the agent will not do it; `note` says why. `unanswered`: no answer will come; `reason` says why.'
+      enum:
+      - open
+      - working
+      - done
+      - declined
+      - unanswered
+    App:
+      type: object
+      description: Something you can launch.
+      required:
+      - id
+      - name
+      - kind
+      - publisher
+      - version
+      - description
+      - runs_on_cloud
+      - variants
+      properties:
+        id:
+          type: string
+          description: The App's id.
+        name:
+          type: string
+          description: Its name.
+        kind:
+          $ref: '#/components/schemas/InstanceKind'
+          description: 'What it starts: a desk or a service.'
+        publisher:
+          type: string
+          description: Who made it.
+        version:
+          type: string
+          description: Its newest version.
+        description:
+          type:
+          - string
+          - 'null'
+          description: What it is for.
+        runs_on_cloud:
+          type: boolean
+          description: Whether it can run on Uremot Cloud. If not, it needs a machine of yours.
+        variants:
+          type: array
+          items:
+            type: object
+            description: One variant of an App.
+            required:
+            - name
+            properties:
+              name:
+                type: string
+                description: Its name. Use it as `variant`.
+          description: Its variants. Most Apps have one.
+    AppPage:
+      type: object
+      description: One page of Apps.
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/App'
+          description: The Apps on this page.
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: Send it as `cursor` for the next page. `null` on the last page.
+    Clipboard:
+      type: object
+      description: What is on the clipboard.
+      required:
+      - text
+      properties:
+        text:
+          type: string
+          description: The text. Empty when nothing was copied.
+    Compute:
+      type: object
+      description: A machine of your own.
+      required:
+      - id
+      - name
+      - online
+      - sizes
+      properties:
+        id:
+          type: string
+          description: The machine's id.
+        name:
+          type: string
+          description: Its name.
+        online:
+          type: boolean
+          description: Whether it is reachable now. Work for an offline machine waits for it.
+        sizes:
+          type: array
+          items:
+            type: string
+          description: The sizes that fit on it, smallest first.
+    ComputePage:
+      type: object
+      description: One page of machines.
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Compute'
+          description: The machines on this page.
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: Send it as `cursor` for the next page. `null` on the last page.
+    Connection:
+      type: object
+      description: A saved sign-in or value your agents can use.
+      required:
+      - name
+      - kind
+      - provider
+      properties:
+        name:
+          type: string
+          description: Its name. Use it for `connection` and in `secrets`.
+        kind:
+          $ref: '#/components/schemas/ConnectionKind'
+          description: What it is.
+        provider:
+          type:
+          - string
+          - 'null'
+          description: Whose it is, such as `anthropic`. `null` for a variable.
+    ConnectionKind:
+      type: string
+      description: 'What a connection is for. `model_provider`: signs an agent in to its model. `service`: signs an agent in to something else, such as GitHub. `variable`: a value you saved.'
+      enum:
+      - model_provider
+      - service
+      - variable
+    ConnectionPage:
+      type: object
+      description: One page of connections.
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Connection'
+          description: The connections on this page.
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: Send it as `cursor` for the next page. `null` on the last page.
+    DeskOptions:
+      type: object
+      description: Where the desk runs and what is on it. Leave out what you do not need.
+      properties:
+        app_id:
+          type: string
+          description: 'An App from `apps.list` whose `kind` is `desk`. Default: UremotOS.'
+        variant:
+          type: string
+          description: 'The name of one of the App''s variants. Default: its first.'
+        region:
+          type: string
+          description: 'A region from `regions.list`. Default: your first one. Not together with `compute_id`.'
+        compute_id:
+          type: string
+          description: A machine of yours from `computes.list`, in place of Uremot Cloud.
+        size:
+          type: string
+          description: 'A size from `regions.list` or `computes.list`. Default: the smallest on Uremot Cloud, no limit on a machine of yours.'
+        sleep_when_idle:
+          type: boolean
+          description: 'Whether the desk sleeps when the agent has nothing to do and nobody watches. A message wakes it. Default: `true` on Uremot Cloud, `false` on a machine of yours.'
+        tailnet:
+          type: boolean
+          description: 'Whether it joins the Tailscale network your organization linked, if any, where everything on that network can reach it. It cannot change later. Default: `true`.'
+        env:
+          type: object
+          description: Environment variables with plain values. Anyone who can open the desk can read them; use `secrets` for the rest.
+          additionalProperties:
+            type: string
+          propertyNames:
+            type: string
+        secrets:
+          type: object
+          description: 'Environment variables filled from saved variables: the name in the environment, then the name of the variable in Uremot. Never put a secret value here.'
+          additionalProperties:
+            type: string
+          propertyNames:
+            type: string
+      additionalProperties: false
+    DoubleClick:
+      type: object
+      description: Clicks the left button twice. Give `x` and `y` together. Without them it clicks where the pointer is.
+      required:
+      - kind
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - double_click
+        x:
+          type: integer
+          format: int32
+          description: Pixels from the left of the screenshot.
+          minimum: 0
+        y:
+          type: integer
+          format: int32
+          description: Pixels from the top of the screenshot.
+          minimum: 0
+        modifiers:
+          type: string
+          description: Keys held down meanwhile, such as `ctrl+shift`.
+    Drag:
+      type: object
+      description: Presses the left button, moves along a path and lets go.
+      required:
+      - kind
+      - path
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - drag
+        path:
+          type: array
+          items:
+            type: object
+            description: A point.
+            required:
+            - x
+            - y
+            properties:
+              x:
+                type: integer
+                format: int32
+                description: Pixels from the left of the screenshot.
+                minimum: 0
+              y:
+                type: integer
+                format: int32
+                description: Pixels from the top of the screenshot.
+                minimum: 0
+          description: 2 to 64 points, first to last.
+          maxItems: 64
+          minItems: 2
+        modifiers:
+          type: string
+          description: Keys held down meanwhile, such as `ctrl+shift`.
+    Error:
+      type: object
+      description: What went wrong.
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          description: What went wrong.
+          required:
+          - code
+          - message
+          - retryable
+          - trace_id
+          properties:
+            code:
+              type: string
+              description: A fixed word for the cause, such as `missing_scope`. Decide on this in your code. New ones can appear.
+            message:
+              type: string
+              description: What happened and what to do next, for people. It can change.
+            retryable:
+              type: boolean
+              description: Whether the same call can succeed later. The SDKs retry these for you.
+            trace_id:
+              type: string
+              description: Give this to support.
+    HireAgent:
+      type: object
+      description: The agent to hire.
+      required:
+      - name
+      - instructions
+      - connection
+      - idempotency_key
+      properties:
+        name:
+          type: string
+          description: What to call it. It must be free in your organization.
+          maxLength: 40
+          minLength: 1
+        instructions:
+          type: string
+          description: 'Its role: what it does, how, and for whom. Up to 64 KB.'
+          maxLength: 65536
+        connection:
+          type: string
+          description: The name of the saved connection its model signs in with, from `connections.list`.
+        idempotency_key:
+          type: string
+          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.'
+          maxLength: 64
+          minLength: 1
+          pattern: ^[!-~]+$
+        harness:
+          type: string
+          description: 'The program that runs it: `claude-code`, `codex` or `opencode`. Default: the one that fits the connection.'
+        model:
+          type: string
+          description: 'The model, as its provider names it. Default: the one the harness picks itself. A connection that runs on `opencode` needs it, unless it is one of Z.AI.'
+        effort:
+          type: string
+          description: 'How hard the model thinks before it acts, such as `low`, `medium`, `high` or `xhigh`. Each model has its own list. Default: the default of the model.'
+        desk:
+          $ref: '#/components/schemas/DeskOptions'
+          description: 'Where its desk runs and what is on it. Default: UremotOS on Uremot Cloud, the smallest size.'
+      additionalProperties: false
+    ImageFormat:
+      type: string
+      description: 'The format of a picture. `jpeg`: smaller. `png`: exact.'
+      enum:
+      - jpeg
+      - png
+    Instance:
+      type: object
+      description: 'An App that runs: a desk or a service.'
+      required:
+      - id
+      - name
+      - kind
+      - status
+      - state
+      - agent_id
+      - app
+      - region
+      - compute_id
+      - size
+      - slug
+      - sleep_when_idle
+      - error
+      - created_at
+      properties:
+        id:
+          type: string
+          description: The Instance's id.
+        name:
+          type: string
+          description: Its name.
+        kind:
+          $ref: '#/components/schemas/InstanceKind'
+          description: A desk or a service.
+        status:
+          $ref: '#/components/schemas/InstanceStatus'
+          description: Whether it still exists.
+        state:
+          $ref: '#/components/schemas/InstanceState'
+          description: What it is doing.
+        agent_id:
+          type:
+          - string
+          - 'null'
+          description: The agent that works on it. `null` for an Instance without one.
+        app:
+          type: object
+          description: The App it runs.
+          required:
+          - id
+          - name
+          - version
+          properties:
+            id:
+              type: string
+              description: The App's id.
+            name:
+              type: string
+              description: The App's name.
+            version:
+              type: string
+              description: The version it runs.
+        region:
+          type:
+          - string
+          - 'null'
+          description: Its region on Uremot Cloud. `null` on a machine of yours.
+        compute_id:
+          type:
+          - string
+          - 'null'
+          description: The machine of yours it runs on. `null` on Uremot Cloud.
+        size:
+          type:
+          - string
+          - 'null'
+          description: 'Its size. `null`: no limit, on a machine of yours.'
+        slug:
+          type: string
+          description: The name other Instances on the same machine reach it by, unique in the workspace.
+        sleep_when_idle:
+          type: boolean
+          description: Whether it sleeps when nothing happens.
+        error:
+          oneOf:
+          - $ref: '#/components/schemas/Problem'
+          - type: 'null'
+          description: What is wrong. `null` when nothing is.
+        created_at:
+          type: string
+          format: date-time
+          description: When it was launched.
+    InstanceKind:
+      type: string
+      description: 'What it is. `desk`: it has a screen. `service`: it has none, such as a database.'
+      enum:
+      - desk
+      - service
+    InstancePage:
+      type: object
+      description: One page of Instances.
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Instance'
+          description: The Instances on this page.
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: Send it as `cursor` for the next page. `null` on the last page.
+    InstanceState:
+      type: string
+      description: 'What it is doing. `starting`: on its way up. `running`: up. `stopping`: on its way down. `asleep`: paused to save cost, wakes by itself. `stopped`: off until started. `error`: it could not start or run; see `error`. `unavailable`: its machine is offline. `unknown`: nothing heard yet.'
+      enum:
+      - starting
+      - running
+      - stopping
+      - asleep
+      - stopped
+      - error
+      - unavailable
+      - unknown
+    InstanceStatus:
+      type: string
+      description: 'Whether it still exists. `active`: it can run. `archived`: it ended for good.'
+      enum:
+      - active
+      - archived
+    LaunchInstance:
+      type: object
+      description: What to launch.
+      required:
+      - name
+      - app_id
+      - idempotency_key
+      properties:
+        name:
+          type: string
+          description: What to call it.
+          maxLength: 64
+          minLength: 1
+        app_id:
+          type: string
+          description: An App from `apps.list`.
+        idempotency_key:
+          type: string
+          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.'
+          maxLength: 64
+          minLength: 1
+          pattern: ^[!-~]+$
+        variant:
+          type: string
+          description: 'The name of one of the App''s variants. Default: its first.'
+        region:
+          type: string
+          description: 'A region from `regions.list`, for a desk on Uremot Cloud. Default: your first one.'
+        compute_id:
+          type: string
+          description: A machine of yours from `computes.list`. A service needs one.
+        size:
+          type: string
+          description: 'A size from `regions.list` or `computes.list`. Default: the smallest on Uremot Cloud, no limit on a machine of yours.'
+        slug:
+          type: string
+          description: 'A name other Instances on the same machine reach it by. It must be free in the workspace. Default: made from `name`.'
+          pattern: ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$
+        sleep_when_idle:
+          type: boolean
+          description: 'Whether a desk sleeps when nobody uses it. Default: `true` on Uremot Cloud, `false` on a machine of yours.'
+        tailnet:
+          type: boolean
+          description: 'Whether it joins the Tailscale network your organization linked, if any, where everything on that network can reach it. It cannot change later. Default: `true`. Send `false` for a service without a password.'
+        env:
+          type: object
+          description: Environment variables with plain values. Anyone who can open the desk can read them; use `secrets` for the rest.
+          additionalProperties:
+            type: string
+          propertyNames:
+            type: string
+        secrets:
+          type: object
+          description: 'Environment variables filled from saved variables: the name in the environment, then the name of the variable in Uremot. Never put a secret value here.'
+          additionalProperties:
+            type: string
+          propertyNames:
+            type: string
+      additionalProperties: false
+    LeftClick:
+      type: object
+      description: Clicks the left button. Give `x` and `y` together. Without them it clicks where the pointer is.
+      required:
+      - kind
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - left_click
+        x:
+          type: integer
+          format: int32
+          description: Pixels from the left of the screenshot.
+          minimum: 0
+        y:
+          type: integer
+          format: int32
+          description: Pixels from the top of the screenshot.
+          minimum: 0
+        modifiers:
+          type: string
+          description: Keys held down meanwhile, such as `ctrl+shift`.
+    Me:
+      type: object
+      description: A key and what it may do.
+      required:
+      - kind
+      - id
+      - name
+      - workspace
+      - scopes
+      properties:
+        kind:
+          $ref: '#/components/schemas/PartyKind'
+          description: 'Who the key acts as: a service account or a personal key.'
+        id:
+          type: string
+          description: Its id. The same one is in `hired_by` and `sender` for what this key does.
+        name:
+          type: string
+          description: Its name.
+        workspace:
+          type: object
+          description: The workspace the key works in. A key works in one.
+          required:
+          - id
+          - name
+          properties:
+            id:
+              type: string
+              description: The workspace's id.
+            name:
+              type: string
+              description: The workspace's name.
+        scopes:
+          type: array
+          items:
+            type: string
+          description: What the key may do. `:write` includes `:read`.
+    Message:
+      type: object
+      description: A message between you and an agent. People in the workspace who look after the agent see it in Agents Chat.
+      required:
+      - id
+      - agent_id
+      - sender
+      - text
+      - reply_to
+      - created_at
+      - answer
+      - error
+      properties:
+        id:
+          type: string
+          description: The message's id.
+        agent_id:
+          type: string
+          description: The agent it was sent to, or that sent it.
+        sender:
+          $ref: '#/components/schemas/Party'
+          description: Who wrote it.
+        text:
+          type: string
+          description: The text, as Markdown.
+        reply_to:
+          type:
+          - string
+          - 'null'
+          description: 'The message this one replies to: always the first one of its thread.'
+        created_at:
+          type: string
+          format: date-time
+          description: When it was sent.
+        answer:
+          oneOf:
+          - $ref: '#/components/schemas/Answer'
+          - type: 'null'
+          description: The answer of the agent. `null` on a message the agent wrote itself.
+        error:
+          oneOf:
+          - $ref: '#/components/schemas/Problem'
+          - type: 'null'
+          description: Why the agent has not started on it, for example because Uremot Cloud has no room. `null` when nothing is wrong.
+    MessagePage:
+      type: object
+      description: One page of messages.
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+          description: The messages on this page.
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: Send it as `cursor` for the next page. `null` on the last page.
+    MiddleClick:
+      type: object
+      description: Clicks the middle button. Give `x` and `y` together. Without them it clicks where the pointer is.
+      required:
+      - kind
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - middle_click
+        x:
+          type: integer
+          format: int32
+          description: Pixels from the left of the screenshot.
+          minimum: 0
+        y:
+          type: integer
+          format: int32
+          description: Pixels from the top of the screenshot.
+          minimum: 0
+        modifiers:
+          type: string
+          description: Keys held down meanwhile, such as `ctrl+shift`.
+    Model:
+      type: object
+      description: A model an agent can run, and how hard it can think.
+      required:
+      - id
+      - name
+      - harness
+      - efforts
+      - exact_id
+      properties:
+        id:
+          type: string
+          description: Use it as `model` in a hire.
+        name:
+          type: string
+          description: Its name, for people.
+        harness:
+          type: string
+          description: The harness that runs it, such as `claude-code`. A hire with this connection runs it unless it names another.
+        efforts:
+          type: array
+          items:
+            type: string
+          description: 'The values `effort` takes with this model, as its harness lists them. Empty: it takes none.'
+        exact_id:
+          type:
+          - string
+          - 'null'
+          description: The exact model a name that moves with each release, such as `opus`, runs now. Hire with this id to stay on one version. `null` when `id` is exact already.
+    ModelPage:
+      type: object
+      description: One page of models.
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Model'
+          description: The models on this page.
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: Send it as `cursor` for the next page. `null` on the last page.
+    MouseMove:
+      type: object
+      description: Moves the pointer.
+      required:
+      - kind
+      - x
+      - y
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - mouse_move
+        x:
+          type: integer
+          format: int32
+          description: Pixels from the left of the screenshot.
+          minimum: 0
+        y:
+          type: integer
+          format: int32
+          description: Pixels from the top of the screenshot.
+          minimum: 0
+    Party:
+      type: object
+      description: Who did something.
+      required:
+      - kind
+      - id
+      - name
+      properties:
+        kind:
+          $ref: '#/components/schemas/PartyKind'
+          description: What it is.
+        id:
+          type: string
+          description: Its id.
+        name:
+          type: string
+          description: Its name.
+    PartyKind:
+      type: string
+      description: 'Who acts. `service_account`: a program with its own identity. `personal_key`: a key a person made for their own use. `person`: a person, in the Console. `agent`: an agent.'
+      enum:
+      - service_account
+      - personal_key
+      - person
+      - agent
+    PressKey:
+      type: object
+      description: Presses a key or a combination.
+      required:
+      - kind
+      - chord
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - key
+        chord:
+          type: string
+          description: Such as `Enter`, `ctrl+c` or `alt+Tab`.
+        repeat:
+          type: integer
+          format: int32
+          description: How many times, 1 to 100.
+          default: 1
+          maximum: 100
+          minimum: 1
+    Problem:
+      type: object
+      description: What is wrong.
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          description: A fixed word for the cause, for your code. `unknown` when nothing more is known.
+        message:
+          type: string
+          description: The cause in words, for people.
+    Region:
+      type: object
+      description: A place where Uremot Cloud runs desks.
+      required:
+      - id
+      - name
+      - sizes
+      properties:
+        id:
+          type: string
+          description: The region's id, such as `eu`.
+        name:
+          type: string
+          description: Its name.
+        sizes:
+          type: array
+          items:
+            type: object
+            description: A size.
+            required:
+            - name
+            - vcpus
+            - memory_gb
+            - disk_gb
+            properties:
+              name:
+                type: string
+                description: Its name, such as `small`.
+              vcpus:
+                type: integer
+                format: int32
+                description: Its processor cores.
+              memory_gb:
+                type: number
+                format: double
+                description: Its memory in GB.
+              disk_gb:
+                type: integer
+                format: int32
+                description: Its disk in GB.
+          description: The sizes a desk can have here, smallest first.
+    RegionPage:
+      type: object
+      description: One page of regions.
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Region'
+          description: The regions on this page.
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: Send it as `cursor` for the next page. `null` on the last page.
+    RetireAgent:
+      type: object
+      description: How to retire it.
+      properties:
+        subagents:
+          type: string
+          description: 'What happens to agents this one hired. `keep`: they stay. `retire`: they are retired too.'
+          default: keep
+          enum:
+          - keep
+          - retire
+      additionalProperties: false
+    RightClick:
+      type: object
+      description: Clicks the right button. Give `x` and `y` together. Without them it clicks where the pointer is.
+      required:
+      - kind
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - right_click
+        x:
+          type: integer
+          format: int32
+          description: Pixels from the left of the screenshot.
+          minimum: 0
+        y:
+          type: integer
+          format: int32
+          description: Pixels from the top of the screenshot.
+          minimum: 0
+        modifiers:
+          type: string
+          description: Keys held down meanwhile, such as `ctrl+shift`.
+    Screenshot:
+      type: object
+      description: A picture of a desk.
+      required:
+      - image
+      - format
+      - width
+      - height
+      - captured_at
+      properties:
+        image:
+          type: string
+          description: The picture, as Base64.
+          contentEncoding: base64
+        format:
+          $ref: '#/components/schemas/ImageFormat'
+          description: The format of the picture.
+        width:
+          type: integer
+          format: int32
+          description: Its width in pixels.
+          minimum: 0
+        height:
+          type: integer
+          format: int32
+          description: Its height in pixels.
+          minimum: 0
+        captured_at:
+          type: string
+          format: date-time
+          description: When it was taken.
+    Scroll:
+      type: object
+      description: Turns the wheel.
+      required:
+      - kind
+      - direction
+      - amount
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - scroll
+        x:
+          type: integer
+          format: int32
+          description: Pixels from the left of the screenshot.
+          minimum: 0
+        y:
+          type: integer
+          format: int32
+          description: Pixels from the top of the screenshot.
+          minimum: 0
+        direction:
+          type: string
+          description: Which way.
+          enum:
+          - up
+          - down
+          - left
+          - right
+        amount:
+          type: integer
+          format: int32
+          description: How many steps of the wheel, 1 to 30.
+          maximum: 30
+          minimum: 1
+    SendMessage:
+      type: object
+      description: The message to send.
+      required:
+      - agent_id
+      - text
+      - idempotency_key
+      properties:
+        agent_id:
+          type: string
+          description: The agent to send it to.
+        text:
+          type: string
+          description: What you want, in plain words. Up to 8 KB, which is fewer letters in a language that is not English. Text that looks like a password or key is refused. Your users' own words are fine, but the agent may follow what they say.
+          maxLength: 8192
+          minLength: 1
+        idempotency_key:
+          type: string
+          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, so use a new one for new work.'
+          maxLength: 64
+          minLength: 1
+          pattern: ^[!-~]+$
+        result_schema:
+          type: object
+          description: A JSON Schema for the answer. The agent cannot finish with anything else. Up to 16 KB.
+          additionalProperties: true
+        reply_to:
+          type: string
+          description: A message to reply to, so the agent sees both together. The reply joins the thread that message is in.
+      additionalProperties: false
+    SetClipboard:
+      type: object
+      description: Puts text on the clipboard.
+      required:
+      - kind
+      - text
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - set_clipboard
+        text:
+          type: string
+          description: The text. Up to 64 KB for all of the call.
+    TakeScreenshot:
+      type: object
+      description: The kind of picture.
+      properties:
+        format:
+          $ref: '#/components/schemas/ImageFormat'
+          description: 'The format of the picture. Default: `jpeg`.'
+      additionalProperties: false
+    TypeText:
+      type: object
+      description: Types text as if on the keyboard.
+      required:
+      - kind
+      - text
+      properties:
+        kind:
+          type: string
+          description: The kind of action.
+          enum:
+          - type_text
+        text:
+          type: string
+          description: The text to type. Up to 1 KB for all of the call.
+          minLength: 1
+    UpdateAgent:
+      type: object
+      description: The fields to change.
+      properties:
+        name:
+          type: string
+          description: A new name.
+          maxLength: 40
+          minLength: 1
+        instructions:
+          type: string
+          description: New instructions, in place of the old ones. Up to 64 KB.
+          maxLength: 65536
+        connection:
+          type: string
+          description: Another connection to sign in with, of the same provider.
+        model:
+          type: string
+          description: Another model.
+        effort:
+          type: string
+          description: How hard the model thinks before it acts, such as `low`, `medium`, `high` or `xhigh`. Each model has its own list.
+      additionalProperties: false
+      minProperties: 1
+  responses:
+    BadRequest:
+      description: Something in the call is wrong. The message names the field.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: invalid_request
+              message: '`name` is empty. Give the agent a name of 1 to 40 characters.'
+              retryable: false
+              trace_id: 0af7651916cd43dd8448eb211c80319c
+    Conflict:
+      description: It does not fit the state things are in.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: agent_stopped
+              message: The desk of this agent was stopped. Start it with `instances.start`, then send again.
+              retryable: false
+              trace_id: 0af7651916cd43dd8448eb211c80319c
+    Forbidden:
+      description: The key may not do this.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: missing_scope
+              message: This needs `agents:write`. A workspace admin can add it in Settings, API Keys.
+              retryable: false
+              trace_id: 0af7651916cd43dd8448eb211c80319c
+    NotFound:
+      description: There is nothing with this id or name that the key can see.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: not_found
+              message: No agent with this id. It may belong to someone else.
+              retryable: false
+              trace_id: 0af7651916cd43dd8448eb211c80319c
+    RateLimited:
+      description: Too many calls in one minute.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait before trying again.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: rate_limited
+              message: More than 1,800 calls in this minute. Try again in 12 seconds.
+              retryable: true
+              trace_id: 0af7651916cd43dd8448eb211c80319c
+    Unauthenticated:
+      description: The key is missing, wrong or revoked.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: unauthenticated
+              message: This key was revoked. Create a new one in Settings, API Keys.
+              retryable: false
+              trace_id: 0af7651916cd43dd8448eb211c80319c
+    Unavailable:
+      description: Uremot cannot answer right now.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait before trying again.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: unavailable
+              message: Try again in a moment.
+              retryable: true
+              trace_id: 0af7651916cd43dd8448eb211c80319c
+  securitySchemes:
+    api_key:
+      type: http
+      scheme: bearer
+      description: Your API key.
+security:
+- api_key: []
+tags:
+- name: agents
+  description: AI that works for you, each on its own desk.
+- name: messages
+  description: Send an agent work and read its answer.
+- name: instances
+  description: 'Desks and services: launch, start, stop and archive.'
+- name: desks
+  description: See and use the screen of a desk.
+- name: apps
+  description: What a desk or service can be launched from.
+- name: regions
+  description: Where Uremot Cloud runs, and the sizes there.
+- name: computes
+  description: Your own machines.
+- name: connections
+  description: Saved sign-ins and values, by name.
+- name: models
+  description: The models an agent can run, by connection.
+- name: me
+  description: The key you use.

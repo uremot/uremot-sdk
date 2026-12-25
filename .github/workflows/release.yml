@@ -1,0 +1,261 @@
+# Release SDK: generates the six clients, tests them against the mock, and publishes all six with one version.
+#
+# It starts when a commit to main changes openapi.yaml, which is how a deployed contract arrives (a minor version), and by
+# hand for a generator update (a patch). A major version needs a person: change VERSION in a pull request.
+# One language failing publishes none. A run that stopped half way can run again: a version already published is skipped.
+#
+# Only `build` installs and builds anything. Each registry then has a job of its own that uploads the finished package
+# with no more rights than it needs, so no dependency's code ever runs where it could publish. npm, PyPI, crates.io and
+# NuGet trust this workflow's own GitHub identity, so no key is stored for them. Java's files go to a bucket of ours, which
+# needs the secrets MAVEN_BUCKET_KEY_ID and MAVEN_BUCKET_SECRET and the variable MAVEN_BUCKET_ENDPOINT.
+name: Release SDK
+
+on:
+  push:
+    branches: [main]
+    paths: [openapi.yaml]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "patch: a generator update. minor: a new operation or field."
+        type: choice
+        options: [patch, minor]
+        default: patch
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # Off until the package names are claimed and the first versions published by hand.
+  PUBLISH: "false"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ env.PUBLISH }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchains
+
+      - name: Next version
+        id: version
+        env:
+          BUMP: ${{ github.event_name == 'push' && 'minor' || inputs.bump }}
+        run: |
+          IFS=. read -r major minor patch < VERSION
+          if [ "$BUMP" = minor ]; then minor=$((minor + 1)) patch=0; else patch=$((patch + 1)); fi
+          echo "$major.$minor.$patch" > VERSION
+          echo "version=$major.$minor.$patch" >> "$GITHUB_OUTPUT"
+
+      - name: Generate, build and test against the mock
+        run: ./clients.sh
+
+      - name: Build the packages
+        run: ./packages.sh
+
+      # One real request: the generated client against the live API, with a key for a test workspace. Skipped while
+      # there is no such key.
+      - name: Is there a test key
+        id: test-key
+        env:
+          KEY: ${{ secrets.UREMOT_TEST_KEY }}
+        run: echo "set=${KEY:+yes}" >> "$GITHUB_OUTPUT"
+      - name: One real request
+        if: steps.test-key.outputs.set == 'yes'
+        env:
+          UREMOT_API_KEY: ${{ secrets.UREMOT_TEST_KEY }}
+        run: bun -e 'import { Uremot } from "./typescript/src/uremot"; await new Uremot().me.get(); console.log("live API ok")'
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: dist
+      - name: Upload the generated code, for the tag
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated
+          path: |
+            VERSION
+            typescript
+            python
+            go
+            java
+            csharp
+            rust
+            !**/node_modules
+            !**/dist
+            !**/target
+            !**/bin
+            !**/obj
+          include-hidden-files: true
+
+  npm:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: |
+          file="./dist/uremot-sdk-$VERSION.tgz"
+          test "$(tar -xzOf "$file" package/package.json | jq -r .version)" = "$VERSION"
+          if [ -n "$(npm view "@uremot/sdk@$VERSION" version 2>/dev/null)" ]; then echo "already published"; exit 0; fi
+          npm publish "$file" --access public --ignore-scripts
+
+  pypi:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - run: |
+          mkdir pypi
+          mv "dist/uremot-$VERSION.tar.gz" "dist/uremot-$VERSION-py3-none-any.whl" pypi/
+          unzip -p "pypi/uremot-$VERSION-py3-none-any.whl" "uremot-$VERSION.dist-info/METADATA" | grep -qx "Version: $VERSION"
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: pypi
+          skip-existing: true
+
+  crates:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      # The crate as built, unpacked; --no-verify builds nothing.
+      - env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          tar -xzf "dist/uremot-sdk-$VERSION.crate" && cd "uremot-sdk-$VERSION" && rm Cargo.toml.orig
+          grep -qx "version = \"$VERSION\"" Cargo.toml
+          if curl -sf -A uremot-sdk-release "https://crates.io/api/v1/crates/uremot-sdk/$VERSION" >/dev/null; then echo "already published"; exit 0; fi
+          cargo publish --no-verify
+
+  nuget:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: auth
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - env:
+          NUGET_API_KEY: ${{ steps.auth.outputs.NUGET_API_KEY }}
+        run: |
+          file="dist/Uremot.$VERSION.nupkg"
+          unzip -p "$file" Uremot.nuspec | grep -q "<version>$VERSION</version>"
+          dotnet nuget push "$file" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  # Java's packages are files in a folder at https://maven.uremot.com, a bucket of its own. The key stored for it can write
+  # there and nowhere else. A version already there is never written again.
+  maven:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions: {}
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.MAVEN_BUCKET_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.MAVEN_BUCKET_SECRET }}
+          AWS_ENDPOINT_URL: ${{ vars.MAVEN_BUCKET_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          name="uremot-sdk-$VERSION" path="com/uremot/uremot-sdk/$VERSION"
+          if curl -sf "https://maven.uremot.com/$path/$name.pom" >/dev/null; then echo "already published"; exit 0; fi
+          grep -m1 "<version>" "dist/$name.pom" | grep -q "<version>$VERSION</version>"
+          mkdir -p "maven/$path"
+          cp "dist/$name.jar" "dist/$name-sources.jar" "dist/$name-javadoc.jar" "dist/$name.pom" "maven/$path/"
+          for file in "maven/$path"/*; do
+            sha1sum "$file" | cut -d' ' -f1 > "$file.sha1"
+            sha256sum "$file" | cut -d' ' -f1 > "$file.sha256"
+          done
+          # The .pom goes last: a version exists once its .pom does.
+          aws s3 sync maven s3://uremot-maven --exclude '*.pom' --no-progress
+          aws s3 sync maven s3://uremot-maven --no-progress
+
+  # The generated code goes into main with the version, and Go's tag points at it.
+  tag:
+    needs: [build, npm, pypi, crates, nuget, maven]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generated
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - name: Commit, tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then echo "already tagged"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VERSION typescript python go java csharp rust
+          git commit -m "Release $VERSION"
+          git tag "v$VERSION" && git tag "go/v$VERSION"
+          git push origin HEAD:main "v$VERSION" "go/v$VERSION"
+          gh release create "v$VERSION" "dist/uremot-sdk-$VERSION.jar" --title "$VERSION" --generate-notes

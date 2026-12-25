@@ -1,0 +1,30 @@
+[project]
+name = "uremot"
+version = "0.0.0"
+description = "Hire AI agents from your own program, send them work and get answers your code can use."
+authors = [{ name = "Uremot" }]
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["uremot", "ai", "agents", "api"]
+requires-python = ">=3.11"
+dependencies = [
+  "urllib3 (>=2.7.0,<3.0.0)",
+  "python-dateutil (>=2.8.2)",
+  "pydantic (>=2.11)",
+  "typing-extensions (>=4.7.1)",
+]
+
+[project.urls]
+Homepage = "https://uremot.com/docs"
+Repository = "https://github.com/uremot/uremot-sdk"
+Issues = "https://github.com/uremot/uremot-sdk/issues"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["uremot*"]
+
+[tool.setuptools.package-data]
+uremot = ["py.typed"]
