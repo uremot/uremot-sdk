@@ -6,7 +6,8 @@
 # built on the last release stops it: a major version needs a person.
 #
 # Publishing waits for an approval, in the environment `release`; what changed is on the run's page.
-# One language failing publishes none. A run that stopped half way can run again: a version already published is skipped.
+# One language failing publishes none. Finish a run that stopped half way with "Re-run failed jobs", which uses the files it
+# built; what it already published is skipped. A new run refuses that version.
 #
 # Only `build` installs and builds anything. Each registry then has a job of its own that uploads the finished package
 # with no more rights than it needs, so no dependency's code ever runs where it could publish. npm, PyPI, crates.io and
@@ -254,14 +255,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then echo "already tagged"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add VERSION openapi.yaml typescript python go java csharp rust
-          git commit -m "Release $VERSION"
-          git tag "v$VERSION" && git tag "go/v$VERSION"
-          # The tag holds the approved commit and the built files. main may have moved on while the release waited.
-          git fetch -q origin main && git checkout -q -B main origin/main
-          git merge -m "Merge release $VERSION" "v$VERSION"
-          git push --atomic origin main "v$VERSION" "go/v$VERSION"
-          gh release create "v$VERSION" "dist/uremot-sdk-$VERSION.jar" --title "$VERSION" --notes-file changes.md
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add VERSION openapi.yaml typescript python go java csharp rust
+            git commit -m "Release $VERSION"
+            git tag "v$VERSION" && git tag "go/v$VERSION"
+            # The tag holds the approved commit and the built files. main may have moved on while the release waited.
+            git fetch -q origin main && git checkout -q -B main origin/main
+            git merge -m "Merge release $VERSION" "v$VERSION"
+            git push --atomic origin main "v$VERSION" "go/v$VERSION"
+          fi
+          gh release view "v$VERSION" >/dev/null 2>&1 ||
+            gh release create "v$VERSION" "dist/uremot-sdk-$VERSION.jar" --title "$VERSION" --notes-file changes.md
