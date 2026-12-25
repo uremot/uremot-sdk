@@ -38,6 +38,9 @@ func main() {
 	}
 	_, _, err = c.MeAPI.MeGet(ctx).Execute()
 	check(err)
+	models, _, err := c.ModelsAPI.ModelsList(ctx).Connection("anthropic-prod").Execute()
+	check(err)
+	fmt.Println("go models:", len(models.Items))
 	click := uremot.LeftClickAsAction(uremot.NewLeftClick("left_click"))
 	_, _, err = c.DesksAPI.DesksAct(ctx, agent.Id).Act(*uremot.NewAct(*uremot.NewActScreen(1280, 800), []uremot.Action{click})).Execute()
 	if err == nil {

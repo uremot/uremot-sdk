@@ -37,9 +37,17 @@ if [ "${1:-all}" != run ]; then
   grep -rlZi 'unknown_*default_*open_*api' "${langs[@]}" | xargs -0 sed -i 's/UNKNOWN_DEFAULT_OPEN_API/UNRECOGNIZED/g; s/UnknownDefaultOpenApi/Unrecognized/g; s/unknown_default_open_api/unrecognized/g'
   sed -i "s/^    UNRECOGNIZED = .*/&\n\n    @classmethod\n    def _missing_(cls, value: object) -> Self:\n        return cls.UNRECOGNIZED/" python/uremot/models/*.py
   sed -i 's/typeof(StringEnumConverter)/typeof(UnrecognizedEnumConverter)/' csharp/src/Uremot/Model/*.cs
+  # The generator avoids the name "list" in Java, where it is allowed.
+  sed -i 's/callList/list/g' java/src/main/java/com/uremot/api/*.java java/docs/*Api.md
   # Go and Rust would say only the status of a refused call.
   sed -i 's/^\treturn e\.error$/\treturn reason(e)/' go/client.go
   sed -i 's/format!("status code {}", e.status)/format!("{} {}", e.status, e.content)/' rust/src/apis/mod.rs
+  # Python and Java would print every response header with it.
+  perl -0pi -e 's{(class ApiException.*?def __str__\(self\):\n).*?return error_message\n}{$1        """The status and the API\x27s own reason."""\n        return f"{self.status} {self.reason} {self.body or str()}".strip()\n}s' python/uremot/exceptions.py
+  perl -0pi -e 's{including HTTP response data\.}{with the status and the API\x27s own reason.}; s{        return String\.format\([^;]*"Message: .*?;\n}{        String message = super.getMessage();
+        if (code == 0) return message;
+        return (code + " " + (message == null ? "" : message)).trim() + (responseBody == null ? "" : " " + responseBody);
+}s' java/src/main/java/com/uremot/ApiException.java
   # The examples in docs/ start from our Uremot class. TypeScript's and Python's come from generator/.
   perl -0pi -e 's{openapiclient "github.com/uremot/uremot-sdk"}{uremot "github.com/uremot/uremot-sdk/go"}g;
     s{\tconfiguration := openapiclient.NewConfiguration\(\)\n\tapiClient := openapiclient.NewAPIClient\(configuration\)}{\tapiClient := uremot.New(os.Getenv("UREMOT_API_KEY"))}g;
@@ -75,8 +83,11 @@ one csharp cs 'dotnet run -v q' & pids+=($!)
 one rust rust 'CARGO_TARGET_DIR=$PWD/target cargo run -q' & pids+=($!)
 for i in "${!pids[@]}"; do wait "${pids[$i]}" || { echo "${langs[$i]} FAILED, see usecase/logs/${langs[$i]}.txt"; failed=1; }; done
 
-# A refused call must print the API's own reason.
-for lang in "${langs[@]}"; do grep -q 'No agent with this id' "logs/$lang.txt" || { echo "$lang hides why a call was refused"; failed=1; }; done
+# A refused call must print the API's own reason, and not every response header.
+for lang in "${langs[@]}"; do
+  grep -q 'No agent with this id' "logs/$lang.txt" || { echo "$lang hides why a call was refused"; failed=1; }
+  ! grep -qi 'response headers' "logs/$lang.txt" || { echo "$lang prints every response header"; failed=1; }
+done
 
 # The mock refuses the first hire and send with 503, drops the first read of /v1/me and every act, asks for a wait of
 # over a minute on the agent "limited", and answers with values no client knows. A client must send the first three

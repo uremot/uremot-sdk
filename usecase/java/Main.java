@@ -21,6 +21,7 @@ public class Main {
     for (String id : new String[] {"missing", "limited"}) try { uremot.agents().get(id); }
     catch (ApiException e) { System.out.println("java error: " + e.getMessage()); }
     uremot.me().get();
+    System.out.println("java models: " + uremot.models().list("anthropic-prod", null, null, null).getItems().size());
     var act = new Act().screen(new ActScreen().width(1280).height(800)).addActionsItem(new Action(new LeftClick().kind(LeftClick.KindEnum.LEFT_CLICK)));
     try { uremot.desks().act(agent.getId(), act); throw new IllegalStateException("act was answered"); }
     catch (ApiException e) { System.out.println("java act: lost"); }

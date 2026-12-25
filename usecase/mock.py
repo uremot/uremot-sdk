@@ -38,6 +38,7 @@ class H(BaseHTTPRequestHandler):
             if path.endswith('missing'): return self.err(404,'not_found','No agent with this id.')
             if path.endswith('limited'): return self.err(429,'rate_limited','Too many calls.',61)
             r=ex('/v1/agents/{agent_id}','get'); r['state']='a_new_state'; r['hired_by']['kind']='a_new_kind'; return self.out(200,r)
+        if m=='get' and path in D['paths']: return self.out(200,ex(path,m))
         self.err(404,'not_found',path)
     def do_GET(self): self.go('get')
     def do_POST(self): self.go('post')

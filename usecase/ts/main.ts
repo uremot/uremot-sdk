@@ -14,4 +14,5 @@ console.log("ts unknown state:", (await uremot.agents.get(agent.id)).state);
 for (const id of ["missing", "limited"])
   try { await uremot.agents.get(id); } catch (e) { if (e instanceof UremotError) console.log("ts error:", e.reason?.code, e.message); }
 await uremot.me.get();
+console.log("ts models:", (await uremot.models.list("anthropic-prod")).items.length);
 await uremot.desks.act(agent.id, { screen: { width: 1280, height: 800 }, actions: [{ kind: "left_click" }] }).then(() => { throw new Error("act was answered"); }, () => console.log("ts act: lost"));

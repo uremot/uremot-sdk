@@ -18,6 +18,7 @@ Console.WriteLine($"cs unknown state: {(await uremot.Agents.GetAsync(agent.Id)).
 foreach (var id in new[] { "missing", "limited" }) try { await uremot.Agents.GetAsync(id); }
 catch (ApiException e) { Console.WriteLine($"cs error: {e.Message}"); }
 await uremot.Me.GetAsync();
+Console.WriteLine($"cs models: {(await uremot.Models.ListAsync("anthropic-prod")).Items.Count}");
 var click = new Uremot.Model.Action(new LeftClick(LeftClick.KindEnum.LeftClick));
 try { await uremot.Desks.ActAsync(agent.Id, new Act(new ActScreen(1280, 800), [click])); throw new InvalidOperationException("act was answered"); }
 catch (HttpRequestException) { Console.WriteLine("cs act: lost"); }

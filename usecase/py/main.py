@@ -13,6 +13,7 @@ for id in ("missing", "limited"):
     try: uremot.agents.get(id)
     except ApiException as e: print("py error:", e)
 uremot.me.get()
+print("py models:", len(uremot.models.list("anthropic-prod").items))
 try: uremot.desks.act(agent.id, Act(screen={"width": 1280, "height": 800}, actions=[Action(LeftClick(kind="left_click"))]))
 except Exception as e: print("py act: lost", type(e).__name__)
 else: raise SystemExit("act was answered")

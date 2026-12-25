@@ -20,6 +20,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("rust error: {}", uremot.agents().get(id).await.unwrap_err());
     }
     uremot.me().get().await?;
+    println!("rust models: {}", uremot.models().list("anthropic-prod", None, None, None).await?.items.len());
     let click = Action::LeftClick(Box::new(LeftClick::new(left_click::Kind::LeftClick)));
     uremot.desks().act(&agent.id, Act::new(ActScreen::new(1280, 800), vec![click])).await.expect_err("act was answered");
     println!("rust act: lost");
