@@ -29,8 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Off until the package names are claimed and the first versions published by hand.
-  PUBLISH: "false"
+  # "false" rehearses a release: it builds everything and publishes nothing.
+  PUBLISH: "true"
 
 jobs:
   build:
@@ -188,7 +188,7 @@ jobs:
       - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: auth
         with:
-          user: ${{ vars.NUGET_USER }}
+          user: ${{ secrets.NUGET_USER }}
       - env:
           NUGET_API_KEY: ${{ steps.auth.outputs.NUGET_API_KEY }}
         run: |
