@@ -331,7 +331,6 @@ paths:
               $ref: '#/components/schemas/RetireAgent'
             example:
               subagents: keep
-        required: true
       responses:
         '200':
           description: The retired agent.
@@ -963,7 +962,6 @@ paths:
               $ref: '#/components/schemas/TakeScreenshot'
             example:
               format: jpeg
-        required: true
       responses:
         '200':
           description: The picture.
@@ -1946,7 +1944,7 @@ components:
           description: The name of the saved connection its model signs in with, from `connections.list`.
         idempotency_key:
           type: string
-          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.'
+          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.'
           maxLength: 64
           minLength: 1
           pattern: ^[!-~]+$
@@ -2114,7 +2112,7 @@ components:
           description: An App from `apps.list`.
         idempotency_key:
           type: string
-          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.'
+          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.'
           maxLength: 64
           minLength: 1
           pattern: ^[!-~]+$
@@ -2313,7 +2311,7 @@ components:
       properties:
         id:
           type: string
-          description: Use it as `model` in a hire.
+          description: 'Use it as `model` in a hire. On `opencode` it starts with the provider, and one key can list several: `zai-coding-plan/` is Z.AI''s Coding Plan and `zai/` its pay-per-use API. Take the one your key is for.'
         name:
           type: string
           description: Its name, for people.
@@ -2610,7 +2608,7 @@ components:
           minLength: 1
         idempotency_key:
           type: string
-          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, so use a new one for new work.'
+          description: 'Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, and with other content it is refused, so use a new one for new work.'
           maxLength: 64
           minLength: 1
           pattern: ^[!-~]+$

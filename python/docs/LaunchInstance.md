@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **str** | What to call it. | 
 **app_id** | **str** | An App from &#x60;apps.list&#x60;. | 
-**idempotency_key** | **str** | Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice. | 
+**idempotency_key** | **str** | Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused. | 
 **variant** | **str** | The name of one of the App&#39;s variants. Default: its first. | [optional] 
 **region** | **str** | A region from &#x60;regions.list&#x60;, for a desk on Uremot Cloud. Default: your first one. | [optional] 
 **compute_id** | **str** | A machine of yours from &#x60;computes.list&#x60;. A service needs one. | [optional] 

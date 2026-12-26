@@ -20,7 +20,7 @@ var _ MappedNullable = &Model{}
 
 // Model A model an agent can run, and how hard it can think.
 type Model struct {
-	// Use it as `model` in a hire.
+	// Use it as `model` in a hire. On `opencode` it starts with the provider, and one key can list several: `zai-coding-plan/` is Z.AI's Coding Plan and `zai/` its pay-per-use API. Take the one your key is for.
 	Id string `json:"id"`
 	// Its name, for people.
 	Name string `json:"name"`

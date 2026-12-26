@@ -237,7 +237,7 @@ import (
 
 func main() {
 	agentId := "agentId_example" // string | The agent's id.
-	retireAgent := *uremot.NewRetireAgent() // RetireAgent | 
+	retireAgent := *uremot.NewRetireAgent() // RetireAgent |  (optional)
 
 	apiClient := uremot.New(os.Getenv("UREMOT_API_KEY"))
 	resp, r, err := apiClient.AgentsAPI.AgentsRetire(context.Background(), agentId).RetireAgent(retireAgent).Execute()

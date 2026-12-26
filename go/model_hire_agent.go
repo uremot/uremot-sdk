@@ -27,7 +27,7 @@ type HireAgent struct {
 	Instructions string `json:"instructions"`
 	// The name of the saved connection its model signs in with, from `connections.list`.
 	Connection string `json:"connection"`
-	// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.
+	// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.
 	IdempotencyKey string `json:"idempotency_key" validate:"regexp=^[!-~]+$"`
 	// The program that runs it: `claude-code`, `codex` or `opencode`. Default: the one that fits the connection.
 	Harness *string `json:"harness,omitempty"`

@@ -189,7 +189,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **retire**
-> Agent retire(agent_id, retire_agent)
+> Agent retire(agent_id, retire_agent=retire_agent)
 
 Retire an agent
 
@@ -209,8 +209,7 @@ from uremot.models.retire_agent import RetireAgent
 
 uremot = Uremot()  # reads UREMOT_API_KEY
 agent_id = 'agent_id_example'  # str: The agent's id.
-retire_agent = RetireAgent.from_dict({"subagents":"keep"})  # RetireAgent
-response = uremot.agents.retire(agent_id, retire_agent)
+response = uremot.agents.retire(agent_id)
 print(response)
 ```
 
@@ -221,7 +220,7 @@ print(response)
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **agent_id** | **str**| The agent&#39;s id. | 
- **retire_agent** | [**RetireAgent**](RetireAgent.md)|  | 
+ **retire_agent** | [**RetireAgent**](RetireAgent.md)|  | [optional] 
 
 ### Return type
 

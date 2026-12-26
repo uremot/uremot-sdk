@@ -24,7 +24,7 @@ type SendMessage struct {
 	AgentId string `json:"agent_id"`
 	// What you want, in plain words. Up to 8 KB, which is fewer letters in a language that is not English. Text that looks like a password or key is refused. Your users' own words are fine, but the agent may follow what they say.
 	Text string `json:"text"`
-	// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, so use a new one for new work.
+	// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, and with other content it is refused, so use a new one for new work.
 	IdempotencyKey string `json:"idempotency_key" validate:"regexp=^[!-~]+$"`
 	// A JSON Schema for the answer. The agent cannot finish with anything else. Up to 16 KB.
 	ResultSchema map[string]interface{} `json:"result_schema,omitempty"`

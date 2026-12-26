@@ -242,7 +242,7 @@ public class Example {
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **agentId** | **String**| The agent&#39;s id. | |
-| **retireAgent** | [**RetireAgent**](RetireAgent.md)|  | |
+| **retireAgent** | [**RetireAgent**](RetireAgent.md)|  | [optional] |
 
 ### Return type
 

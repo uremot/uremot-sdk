@@ -130,7 +130,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **screenshot**
-> Screenshot screenshot(instance_id, take_screenshot)
+> Screenshot screenshot(instance_id, take_screenshot=take_screenshot)
 
 Take a screenshot
 
@@ -150,8 +150,7 @@ from uremot.models.take_screenshot import TakeScreenshot
 
 uremot = Uremot()  # reads UREMOT_API_KEY
 instance_id = 'instance_id_example'  # str: The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.
-take_screenshot = TakeScreenshot.from_dict({"format":"jpeg"})  # TakeScreenshot
-response = uremot.desks.screenshot(instance_id, take_screenshot)
+response = uremot.desks.screenshot(instance_id)
 print(response)
 ```
 
@@ -162,7 +161,7 @@ print(response)
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **instance_id** | **str**| The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;. | 
- **take_screenshot** | [**TakeScreenshot**](TakeScreenshot.md)|  | 
+ **take_screenshot** | [**TakeScreenshot**](TakeScreenshot.md)|  | [optional] 
 
 ### Return type
 

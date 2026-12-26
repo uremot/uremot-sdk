@@ -43,7 +43,7 @@ namespace Uremot.Model
         /// <param name="name">What to call it. It must be free in your organization. (required).</param>
         /// <param name="instructions">Its role: what it does, how, and for whom. Up to 64 KB. (required).</param>
         /// <param name="connection">The name of the saved connection its model signs in with, from &#x60;connections.list&#x60;. (required).</param>
-        /// <param name="idempotencyKey">Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice. (required).</param>
+        /// <param name="idempotencyKey">Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused. (required).</param>
         /// <param name="harness">The program that runs it: &#x60;claude-code&#x60;, &#x60;codex&#x60; or &#x60;opencode&#x60;. Default: the one that fits the connection..</param>
         /// <param name="model">The model, as its provider names it. Default: the one the harness picks itself. A connection that runs on &#x60;opencode&#x60; needs it, unless it is one of Z.AI..</param>
         /// <param name="effort">How hard the model thinks before it acts, such as &#x60;low&#x60;, &#x60;medium&#x60;, &#x60;high&#x60; or &#x60;xhigh&#x60;. Each model has its own list. Default: the default of the model..</param>
@@ -102,9 +102,9 @@ namespace Uremot.Model
         public string Connection { get; set; }
 
         /// <summary>
-        /// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.
+        /// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.
         /// </summary>
-        /// <value>Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.</value>
+        /// <value>Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.</value>
         [DataMember(Name = "idempotency_key", IsRequired = true, EmitDefaultValue = true)]
         public string IdempotencyKey { get; set; }
 

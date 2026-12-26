@@ -84,7 +84,7 @@ Takes a picture of a desk as it is now. The desk must be running.  A large scree
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **instance_id** | **String** | The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`. | [required] |
-**take_screenshot** | [**TakeScreenshot**](TakeScreenshot.md) |  | [required] |
+**take_screenshot** | Option<[**TakeScreenshot**](TakeScreenshot.md)> |  |  |
 
 ### Return type
 

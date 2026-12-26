@@ -79,9 +79,9 @@ namespace Uremot.Api
         /// </remarks>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="instanceId">The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;.</param>
-        /// <param name="takeScreenshot"></param>
+        /// <param name="takeScreenshot"> (optional)</param>
         /// <returns>Screenshot</returns>
-        Screenshot Screenshot(string instanceId, TakeScreenshot takeScreenshot);
+        Screenshot Screenshot(string instanceId, TakeScreenshot? takeScreenshot = default);
 
         /// <summary>
         /// Take a screenshot
@@ -91,9 +91,9 @@ namespace Uremot.Api
         /// </remarks>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="instanceId">The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;.</param>
-        /// <param name="takeScreenshot"></param>
+        /// <param name="takeScreenshot"> (optional)</param>
         /// <returns>ApiResponse of Screenshot</returns>
-        ApiResponse<Screenshot> ScreenshotWithHttpInfo(string instanceId, TakeScreenshot takeScreenshot);
+        ApiResponse<Screenshot> ScreenshotWithHttpInfo(string instanceId, TakeScreenshot? takeScreenshot = default);
         #endregion Synchronous Operations
     }
 
@@ -159,10 +159,10 @@ namespace Uremot.Api
         /// </remarks>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="instanceId">The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;.</param>
-        /// <param name="takeScreenshot"></param>
+        /// <param name="takeScreenshot"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Screenshot</returns>
-        System.Threading.Tasks.Task<Screenshot> ScreenshotAsync(string instanceId, TakeScreenshot takeScreenshot, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Screenshot> ScreenshotAsync(string instanceId, TakeScreenshot? takeScreenshot = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Take a screenshot
@@ -172,10 +172,10 @@ namespace Uremot.Api
         /// </remarks>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="instanceId">The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;.</param>
-        /// <param name="takeScreenshot"></param>
+        /// <param name="takeScreenshot"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Screenshot)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Screenshot>> ScreenshotWithHttpInfoAsync(string instanceId, TakeScreenshot takeScreenshot, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Screenshot>> ScreenshotWithHttpInfoAsync(string instanceId, TakeScreenshot? takeScreenshot = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -664,9 +664,9 @@ namespace Uremot.Api
         /// </summary>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="instanceId">The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;.</param>
-        /// <param name="takeScreenshot"></param>
+        /// <param name="takeScreenshot"> (optional)</param>
         /// <returns>Screenshot</returns>
-        public Screenshot Screenshot(string instanceId, TakeScreenshot takeScreenshot)
+        public Screenshot Screenshot(string instanceId, TakeScreenshot? takeScreenshot = default)
         {
             Uremot.Client.ApiResponse<Screenshot> localVarResponse = ScreenshotWithHttpInfo(instanceId, takeScreenshot);
             return localVarResponse.Data;
@@ -677,17 +677,13 @@ namespace Uremot.Api
         /// </summary>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="instanceId">The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;.</param>
-        /// <param name="takeScreenshot"></param>
+        /// <param name="takeScreenshot"> (optional)</param>
         /// <returns>ApiResponse of Screenshot</returns>
-        public Uremot.Client.ApiResponse<Screenshot> ScreenshotWithHttpInfo(string instanceId, TakeScreenshot takeScreenshot)
+        public Uremot.Client.ApiResponse<Screenshot> ScreenshotWithHttpInfo(string instanceId, TakeScreenshot? takeScreenshot = default)
         {
             // verify the required parameter 'instanceId' is set
             if (instanceId == null)
                 throw new Uremot.Client.ApiException(400, "Missing required parameter 'instanceId' when calling DesksApi->Screenshot");
-
-            // verify the required parameter 'takeScreenshot' is set
-            if (takeScreenshot == null)
-                throw new Uremot.Client.ApiException(400, "Missing required parameter 'takeScreenshot' when calling DesksApi->Screenshot");
 
             Uremot.Client.RequestOptions localVarRequestOptions = new Uremot.Client.RequestOptions();
 
@@ -733,10 +729,10 @@ namespace Uremot.Api
         /// </summary>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="instanceId">The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;.</param>
-        /// <param name="takeScreenshot"></param>
+        /// <param name="takeScreenshot"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Screenshot</returns>
-        public async System.Threading.Tasks.Task<Screenshot> ScreenshotAsync(string instanceId, TakeScreenshot takeScreenshot, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Screenshot> ScreenshotAsync(string instanceId, TakeScreenshot? takeScreenshot = default, System.Threading.CancellationToken cancellationToken = default)
         {
             Uremot.Client.ApiResponse<Screenshot> localVarResponse = await ScreenshotWithHttpInfoAsync(instanceId, takeScreenshot, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
@@ -747,18 +743,14 @@ namespace Uremot.Api
         /// </summary>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="instanceId">The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;.</param>
-        /// <param name="takeScreenshot"></param>
+        /// <param name="takeScreenshot"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Screenshot)</returns>
-        public async System.Threading.Tasks.Task<Uremot.Client.ApiResponse<Screenshot>> ScreenshotWithHttpInfoAsync(string instanceId, TakeScreenshot takeScreenshot, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Uremot.Client.ApiResponse<Screenshot>> ScreenshotWithHttpInfoAsync(string instanceId, TakeScreenshot? takeScreenshot = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'instanceId' is set
             if (instanceId == null)
                 throw new Uremot.Client.ApiException(400, "Missing required parameter 'instanceId' when calling DesksApi->Screenshot");
-
-            // verify the required parameter 'takeScreenshot' is set
-            if (takeScreenshot == null)
-                throw new Uremot.Client.ApiException(400, "Missing required parameter 'takeScreenshot' when calling DesksApi->Screenshot");
 
 
             Uremot.Client.RequestOptions localVarRequestOptions = new Uremot.Client.RequestOptions();

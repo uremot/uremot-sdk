@@ -205,7 +205,7 @@ catch (ApiException e)
 
 <a id="screenshot"></a>
 # **Screenshot**
-> Screenshot Screenshot (string instanceId, TakeScreenshot takeScreenshot)
+> Screenshot Screenshot (string instanceId, TakeScreenshot? takeScreenshot = null)
 
 Take a screenshot
 
@@ -228,7 +228,7 @@ namespace Example
         {
             var uremot = new UremotClient(); // reads UREMOT_API_KEY
             var instanceId = "instanceId_example";  // string | The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.
-            var takeScreenshot = new TakeScreenshot(); // TakeScreenshot | 
+            var takeScreenshot = new TakeScreenshot?(); // TakeScreenshot? |  (optional) 
 
             try
             {
@@ -272,7 +272,7 @@ catch (ApiException e)
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
 | **instanceId** | **string** | The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;. |  |
-| **takeScreenshot** | [**TakeScreenshot**](TakeScreenshot.md) |  |  |
+| **takeScreenshot** | [**TakeScreenshot?**](TakeScreenshot?.md) |  | [optional]  |
 
 ### Return type
 

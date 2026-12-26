@@ -10,7 +10,7 @@ What to launch.
 |------------ | ------------- | ------------- | -------------|
 |**name** | **String** | What to call it. |  |
 |**appId** | **String** | An App from &#x60;apps.list&#x60;. |  |
-|**idempotencyKey** | **String** | Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice. |  |
+|**idempotencyKey** | **String** | Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused. |  |
 |**variant** | **String** | The name of one of the App&#39;s variants. Default: its first. |  [optional] |
 |**region** | **String** | A region from &#x60;regions.list&#x60;, for a desk on Uremot Cloud. Default: your first one. |  [optional] |
 |**computeId** | **String** | A machine of yours from &#x60;computes.list&#x60;. A service needs one. |  [optional] |

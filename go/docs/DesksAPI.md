@@ -172,7 +172,7 @@ import (
 
 func main() {
 	instanceId := "instanceId_example" // string | The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.
-	takeScreenshot := *uremot.NewTakeScreenshot() // TakeScreenshot | 
+	takeScreenshot := *uremot.NewTakeScreenshot() // TakeScreenshot |  (optional)
 
 	apiClient := uremot.New(os.Getenv("UREMOT_API_KEY"))
 	resp, r, err := apiClient.DesksAPI.DesksScreenshot(context.Background(), instanceId).TakeScreenshot(takeScreenshot).Execute()

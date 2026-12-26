@@ -117,7 +117,7 @@ Ends an agent for good and archives its desk with the files on it. This cannot b
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **agent_id** | **String** | The agent's id. | [required] |
-**retire_agent** | [**RetireAgent**](RetireAgent.md) |  | [required] |
+**retire_agent** | Option<[**RetireAgent**](RetireAgent.md)> |  |  |
 
 ### Return type
 

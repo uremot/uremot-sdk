@@ -45,7 +45,7 @@ namespace Uremot.Model
         /// </summary>
         /// <param name="agentId">The agent to send it to. (required).</param>
         /// <param name="text">What you want, in plain words. Up to 8 KB, which is fewer letters in a language that is not English. Text that looks like a password or key is refused. Your users&#39; own words are fine, but the agent may follow what they say. (required).</param>
-        /// <param name="idempotencyKey">Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, so use a new one for new work. (required).</param>
+        /// <param name="idempotencyKey">Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, and with other content it is refused, so use a new one for new work. (required).</param>
         /// <param name="resultSchema">A JSON Schema for the answer. The agent cannot finish with anything else. Up to 16 KB..</param>
         /// <param name="replyTo">A message to reply to, so the agent sees both together. The reply joins the thread that message is in..</param>
         public SendMessage(string agentId = default, string text = default, string idempotencyKey = default, Dictionary<string, Object> resultSchema = default, string replyTo = default)
@@ -88,9 +88,9 @@ namespace Uremot.Model
         public string Text { get; set; }
 
         /// <summary>
-        /// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, so use a new one for new work.
+        /// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, and with other content it is refused, so use a new one for new work.
         /// </summary>
-        /// <value>Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, so use a new one for new work.</value>
+        /// <value>Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, and with other content it is refused, so use a new one for new work.</value>
         [DataMember(Name = "idempotency_key", IsRequired = true, EmitDefaultValue = true)]
         public string IdempotencyKey { get; set; }
 

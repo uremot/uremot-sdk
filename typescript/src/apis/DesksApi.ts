@@ -65,7 +65,7 @@ export interface DesksApiScreenshotRequest {
     /**
      * 
      */
-    takeScreenshot: TakeScreenshot;
+    takeScreenshot?: TakeScreenshot | undefined;
 }
 
 /**
@@ -204,13 +204,6 @@ export class DesksApi extends runtime.BaseAPI {
             );
         }
 
-        if (requestParameters['takeScreenshot'] == null) {
-            throw new runtime.RequiredError(
-                'takeScreenshot',
-                'Required parameter "takeScreenshot" was null or undefined when calling screenshot().'
-            );
-        }
-
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -253,7 +246,7 @@ export class DesksApi extends runtime.BaseAPI {
      * Takes a picture of a desk as it is now. The desk must be running.  A large screen can be too much for `png`. You then get `frame_too_large`: ask for `jpeg`.  Needs `desks:read`.
      * Take a screenshot
      */
-    async screenshot(instanceId: string, takeScreenshot: TakeScreenshot, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Screenshot> {
+    async screenshot(instanceId: string, takeScreenshot?: TakeScreenshot, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Screenshot> {
         const response = await this.screenshotRaw({ instanceId: instanceId, takeScreenshot: takeScreenshot }, initOverrides);
         return await response.value();
     }

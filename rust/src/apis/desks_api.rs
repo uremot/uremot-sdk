@@ -33,7 +33,7 @@ pub trait DesksApi: Send + Sync {
     /// POST /v1/desks/{instance_id}/screenshot
     ///
     /// Takes a picture of a desk as it is now. The desk must be running.  A large screen can be too much for `png`. You then get `frame_too_large`: ask for `jpeg`.  Needs `desks:read`.
-    async fn screenshot<'instance_id, 'take_screenshot>(&self, instance_id: &'instance_id str, take_screenshot: models::TakeScreenshot) -> Result<models::Screenshot, Error<ScreenshotError>>;
+    async fn screenshot<'instance_id, 'take_screenshot>(&self, instance_id: &'instance_id str, take_screenshot: Option<models::TakeScreenshot>) -> Result<models::Screenshot, Error<ScreenshotError>>;
 }
 
 pub struct DesksApiClient {
@@ -134,7 +134,7 @@ impl DesksApi for DesksApiClient {
     }
 
     /// Takes a picture of a desk as it is now. The desk must be running.  A large screen can be too much for `png`. You then get `frame_too_large`: ask for `jpeg`.  Needs `desks:read`.
-    async fn screenshot<'instance_id, 'take_screenshot>(&self, instance_id: &'instance_id str, take_screenshot: models::TakeScreenshot) -> Result<models::Screenshot, Error<ScreenshotError>> {
+    async fn screenshot<'instance_id, 'take_screenshot>(&self, instance_id: &'instance_id str, take_screenshot: Option<models::TakeScreenshot>) -> Result<models::Screenshot, Error<ScreenshotError>> {
         let local_var_configuration = &self.configuration;
 
         let local_var_client = &local_var_configuration.client;

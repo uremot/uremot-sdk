@@ -32,7 +32,7 @@ class HireAgent(BaseModel):
     name: Annotated[str, Field(min_length=1, strict=True, max_length=40)] = Field(description="What to call it. It must be free in your organization.")
     instructions: Annotated[str, Field(strict=True, max_length=65536)] = Field(description="Its role: what it does, how, and for whom. Up to 64 KB.")
     connection: StrictStr = Field(description="The name of the saved connection its model signs in with, from `connections.list`.")
-    idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=64)] = Field(description="Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.")
+    idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=64)] = Field(description="Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.")
     harness: Optional[StrictStr] = Field(default=None, description="The program that runs it: `claude-code`, `codex` or `opencode`. Default: the one that fits the connection.")
     model: Optional[StrictStr] = Field(default=None, description="The model, as its provider names it. Default: the one the harness picks itself. A connection that runs on `opencode` needs it, unless it is one of Z.AI.")
     effort: Optional[StrictStr] = Field(default=None, description="How hard the model thinks before it acts, such as `low`, `medium`, `high` or `xhigh`. Each model has its own list. Default: the default of the model.")

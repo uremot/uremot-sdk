@@ -930,7 +930,7 @@ class AgentsApi:
     def retire(
         self,
         agent_id: Annotated[StrictStr, Field(description="The agent's id.")],
-        retire_agent: RetireAgent,
+        retire_agent: Optional[RetireAgent] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -950,7 +950,7 @@ class AgentsApi:
 
         :param agent_id: The agent's id. (required)
         :type agent_id: str
-        :param retire_agent: (required)
+        :param retire_agent:
         :type retire_agent: RetireAgent
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1007,7 +1007,7 @@ class AgentsApi:
     def retire_with_http_info(
         self,
         agent_id: Annotated[StrictStr, Field(description="The agent's id.")],
-        retire_agent: RetireAgent,
+        retire_agent: Optional[RetireAgent] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1027,7 +1027,7 @@ class AgentsApi:
 
         :param agent_id: The agent's id. (required)
         :type agent_id: str
-        :param retire_agent: (required)
+        :param retire_agent:
         :type retire_agent: RetireAgent
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1084,7 +1084,7 @@ class AgentsApi:
     def retire_without_preload_content(
         self,
         agent_id: Annotated[StrictStr, Field(description="The agent's id.")],
-        retire_agent: RetireAgent,
+        retire_agent: Optional[RetireAgent] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1104,7 +1104,7 @@ class AgentsApi:
 
         :param agent_id: The agent's id. (required)
         :type agent_id: str
-        :param retire_agent: (required)
+        :param retire_agent:
         :type retire_agent: RetireAgent
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request

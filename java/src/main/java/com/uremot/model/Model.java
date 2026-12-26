@@ -87,7 +87,7 @@ public class Model {
   }
 
   /**
-   * Use it as &#x60;model&#x60; in a hire.
+   * Use it as &#x60;model&#x60; in a hire. On &#x60;opencode&#x60; it starts with the provider, and one key can list several: &#x60;zai-coding-plan/&#x60; is Z.AI&#39;s Coding Plan and &#x60;zai/&#x60; its pay-per-use API. Take the one your key is for.
    * @return id
    */
   @jakarta.annotation.Nonnull

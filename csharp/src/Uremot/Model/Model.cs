@@ -43,7 +43,7 @@ namespace Uremot.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="Model" /> class.
         /// </summary>
-        /// <param name="id">Use it as &#x60;model&#x60; in a hire. (required).</param>
+        /// <param name="id">Use it as &#x60;model&#x60; in a hire. On &#x60;opencode&#x60; it starts with the provider, and one key can list several: &#x60;zai-coding-plan/&#x60; is Z.AI&#39;s Coding Plan and &#x60;zai/&#x60; its pay-per-use API. Take the one your key is for. (required).</param>
         /// <param name="name">Its name, for people. (required).</param>
         /// <param name="harness">The harness that runs it, such as &#x60;claude-code&#x60;. A hire with this connection runs it unless it names another. (required).</param>
         /// <param name="efforts">The values &#x60;effort&#x60; takes with this model, as its harness lists them. Empty: it takes none. (required).</param>
@@ -84,9 +84,9 @@ namespace Uremot.Model
         }
 
         /// <summary>
-        /// Use it as &#x60;model&#x60; in a hire.
+        /// Use it as &#x60;model&#x60; in a hire. On &#x60;opencode&#x60; it starts with the provider, and one key can list several: &#x60;zai-coding-plan/&#x60; is Z.AI&#39;s Coding Plan and &#x60;zai/&#x60; its pay-per-use API. Take the one your key is for.
         /// </summary>
-        /// <value>Use it as &#x60;model&#x60; in a hire.</value>
+        /// <value>Use it as &#x60;model&#x60; in a hire. On &#x60;opencode&#x60; it starts with the provider, and one key can list several: &#x60;zai-coding-plan/&#x60; is Z.AI&#39;s Coding Plan and &#x60;zai/&#x60; its pay-per-use API. Take the one your key is for.</value>
         [DataMember(Name = "id", IsRequired = true, EmitDefaultValue = true)]
         public string Id { get; set; }
 

@@ -28,7 +28,7 @@ export interface SendMessage {
      */
     text: string;
     /**
-     * Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, so use a new one for new work.
+     * Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again never sends the message twice, and with other content it is refused, so use a new one for new work.
      */
     idempotency_key: string;
     /**

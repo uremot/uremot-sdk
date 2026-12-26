@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **String** | What to call it. | 
 **app_id** | **String** | An App from `apps.list`. | 
-**idempotency_key** | **String** | Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice. | 
+**idempotency_key** | **String** | Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused. | 
 **variant** | Option<**String**> | The name of one of the App's variants. Default: its first. | [optional]
 **region** | Option<**String**> | A region from `regions.list`, for a desk on Uremot Cloud. Default: your first one. | [optional]
 **compute_id** | Option<**String**> | A machine of yours from `computes.list`. A service needs one. | [optional]

@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
 from pydantic import Field, StrictStr
+from typing import Optional
 from typing_extensions import Annotated
 from uremot.models.act import Act
 from uremot.models.act_results import ActResults
@@ -634,7 +635,7 @@ class DesksApi:
     def screenshot(
         self,
         instance_id: Annotated[StrictStr, Field(description="The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.")],
-        take_screenshot: TakeScreenshot,
+        take_screenshot: Optional[TakeScreenshot] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -654,7 +655,7 @@ class DesksApi:
 
         :param instance_id: The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`. (required)
         :type instance_id: str
-        :param take_screenshot: (required)
+        :param take_screenshot:
         :type take_screenshot: TakeScreenshot
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -712,7 +713,7 @@ class DesksApi:
     def screenshot_with_http_info(
         self,
         instance_id: Annotated[StrictStr, Field(description="The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.")],
-        take_screenshot: TakeScreenshot,
+        take_screenshot: Optional[TakeScreenshot] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -732,7 +733,7 @@ class DesksApi:
 
         :param instance_id: The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`. (required)
         :type instance_id: str
-        :param take_screenshot: (required)
+        :param take_screenshot:
         :type take_screenshot: TakeScreenshot
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -790,7 +791,7 @@ class DesksApi:
     def screenshot_without_preload_content(
         self,
         instance_id: Annotated[StrictStr, Field(description="The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.")],
-        take_screenshot: TakeScreenshot,
+        take_screenshot: Optional[TakeScreenshot] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -810,7 +811,7 @@ class DesksApi:
 
         :param instance_id: The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`. (required)
         :type instance_id: str
-        :param take_screenshot: (required)
+        :param take_screenshot:
         :type take_screenshot: TakeScreenshot
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request

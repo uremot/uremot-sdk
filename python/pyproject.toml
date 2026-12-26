@@ -1,6 +1,6 @@
 [project]
 name = "uremot"
-version = "0.1.1"
+version = "0.2.0"
 description = "Hire AI agents from your own program, send them work and get answers your code can use."
 authors = [{ name = "Uremot" }]
 license = "Apache-2.0"

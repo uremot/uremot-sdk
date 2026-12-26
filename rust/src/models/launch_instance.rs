@@ -20,7 +20,7 @@ pub struct LaunchInstance {
     /// An App from `apps.list`.
     #[serde(rename = "app_id")]
     pub app_id: String,
-    /// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.
+    /// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.
     #[serde(rename = "idempotency_key")]
     pub idempotency_key: String,
     /// The name of one of the App's variants. Default: its first.

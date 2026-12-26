@@ -544,7 +544,7 @@ public class AgentsApi {
     /**
      * Build call for retire
      * @param agentId The agent&#39;s id. (required)
-     * @param retireAgent  (required)
+     * @param retireAgent  (optional)
      * @param _callback Callback for upload/download progress
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -561,7 +561,7 @@ public class AgentsApi {
         <tr><td> 503 </td><td> Uremot cannot answer right now. </td><td>  * Retry-After - Seconds to wait before trying again. <br>  </td></tr>
      </table>
      */
-    public okhttp3.Call retireCall(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nonnull RetireAgent retireAgent, final ApiCallback _callback) throws ApiException {
+    public okhttp3.Call retireCall(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nullable RetireAgent retireAgent, final ApiCallback _callback) throws ApiException {
         String basePath = null;
         // Operation Servers
         String[] localBasePaths = new String[] {  };
@@ -608,15 +608,10 @@ public class AgentsApi {
     }
 
     @SuppressWarnings("rawtypes")
-    private okhttp3.Call retireValidateBeforeCall(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nonnull RetireAgent retireAgent, final ApiCallback _callback) throws ApiException {
+    private okhttp3.Call retireValidateBeforeCall(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nullable RetireAgent retireAgent, final ApiCallback _callback) throws ApiException {
         // verify the required parameter 'agentId' is set
         if (agentId == null) {
             throw new ApiException("Missing the required parameter 'agentId' when calling retire(Async)");
-        }
-
-        // verify the required parameter 'retireAgent' is set
-        if (retireAgent == null) {
-            throw new ApiException("Missing the required parameter 'retireAgent' when calling retire(Async)");
         }
 
         return retireCall(agentId, retireAgent, _callback);
@@ -627,7 +622,7 @@ public class AgentsApi {
      * Retire an agent
      * Ends an agent for good and archives its desk with the files on it. This cannot be undone. Agents it hired itself stay, unless you say otherwise.  Retiring an agent that is already retired succeeds. You can still read it for 90 days.  Needs &#x60;agents:write&#x60;.
      * @param agentId The agent&#39;s id. (required)
-     * @param retireAgent  (required)
+     * @param retireAgent  (optional)
      * @return Agent
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -643,7 +638,7 @@ public class AgentsApi {
         <tr><td> 503 </td><td> Uremot cannot answer right now. </td><td>  * Retry-After - Seconds to wait before trying again. <br>  </td></tr>
      </table>
      */
-    public Agent retire(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nonnull RetireAgent retireAgent) throws ApiException {
+    public Agent retire(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nullable RetireAgent retireAgent) throws ApiException {
         ApiResponse<Agent> localVarResp = retireWithHttpInfo(agentId, retireAgent);
         return localVarResp.getData();
     }
@@ -652,7 +647,7 @@ public class AgentsApi {
      * Retire an agent
      * Ends an agent for good and archives its desk with the files on it. This cannot be undone. Agents it hired itself stay, unless you say otherwise.  Retiring an agent that is already retired succeeds. You can still read it for 90 days.  Needs &#x60;agents:write&#x60;.
      * @param agentId The agent&#39;s id. (required)
-     * @param retireAgent  (required)
+     * @param retireAgent  (optional)
      * @return ApiResponse&lt;Agent&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -668,7 +663,7 @@ public class AgentsApi {
         <tr><td> 503 </td><td> Uremot cannot answer right now. </td><td>  * Retry-After - Seconds to wait before trying again. <br>  </td></tr>
      </table>
      */
-    public ApiResponse<Agent> retireWithHttpInfo(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nonnull RetireAgent retireAgent) throws ApiException {
+    public ApiResponse<Agent> retireWithHttpInfo(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nullable RetireAgent retireAgent) throws ApiException {
         okhttp3.Call localVarCall = retireValidateBeforeCall(agentId, retireAgent, null);
         Type localVarReturnType = new TypeToken<Agent>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
@@ -678,7 +673,7 @@ public class AgentsApi {
      * Retire an agent (asynchronously)
      * Ends an agent for good and archives its desk with the files on it. This cannot be undone. Agents it hired itself stay, unless you say otherwise.  Retiring an agent that is already retired succeeds. You can still read it for 90 days.  Needs &#x60;agents:write&#x60;.
      * @param agentId The agent&#39;s id. (required)
-     * @param retireAgent  (required)
+     * @param retireAgent  (optional)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
      * @throws ApiException If fail to process the API call, e.g. serializing the request body object
@@ -695,7 +690,7 @@ public class AgentsApi {
         <tr><td> 503 </td><td> Uremot cannot answer right now. </td><td>  * Retry-After - Seconds to wait before trying again. <br>  </td></tr>
      </table>
      */
-    public okhttp3.Call retireAsync(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nonnull RetireAgent retireAgent, final ApiCallback<Agent> _callback) throws ApiException {
+    public okhttp3.Call retireAsync(@jakarta.annotation.Nonnull String agentId, @jakarta.annotation.Nullable RetireAgent retireAgent, final ApiCallback<Agent> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = retireValidateBeforeCall(agentId, retireAgent, _callback);
         Type localVarReturnType = new TypeToken<Agent>(){}.getType();

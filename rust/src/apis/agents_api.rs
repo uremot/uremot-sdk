@@ -38,7 +38,7 @@ pub trait AgentsApi: Send + Sync {
     /// POST /v1/agents/{agent_id}/retire
     ///
     /// Ends an agent for good and archives its desk with the files on it. This cannot be undone. Agents it hired itself stay, unless you say otherwise.  Retiring an agent that is already retired succeeds. You can still read it for 90 days.  Needs `agents:write`.
-    async fn retire<'agent_id, 'retire_agent>(&self, agent_id: &'agent_id str, retire_agent: models::RetireAgent) -> Result<models::Agent, Error<RetireError>>;
+    async fn retire<'agent_id, 'retire_agent>(&self, agent_id: &'agent_id str, retire_agent: Option<models::RetireAgent>) -> Result<models::Agent, Error<RetireError>>;
 
     /// PATCH /v1/agents/{agent_id}
     ///
@@ -194,7 +194,7 @@ impl AgentsApi for AgentsApiClient {
     }
 
     /// Ends an agent for good and archives its desk with the files on it. This cannot be undone. Agents it hired itself stay, unless you say otherwise.  Retiring an agent that is already retired succeeds. You can still read it for 90 days.  Needs `agents:write`.
-    async fn retire<'agent_id, 'retire_agent>(&self, agent_id: &'agent_id str, retire_agent: models::RetireAgent) -> Result<models::Agent, Error<RetireError>> {
+    async fn retire<'agent_id, 'retire_agent>(&self, agent_id: &'agent_id str, retire_agent: Option<models::RetireAgent>) -> Result<models::Agent, Error<RetireError>> {
         let local_var_configuration = &self.configuration;
 
         let local_var_client = &local_var_configuration.client;

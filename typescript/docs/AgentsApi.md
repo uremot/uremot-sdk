@@ -187,14 +187,12 @@ Ends an agent for good and archives its desk with the files on it. This cannot b
 ### Example
 
 ```ts
-import { Uremot, type RetireAgent } from '@uremot/sdk';
+import { Uremot } from '@uremot/sdk';
 
 const uremot = new Uremot(); // reads UREMOT_API_KEY
 // string: The agent's id.
 const agentId = "agentId_example";
-// RetireAgent
-const retireAgent: RetireAgent = {"subagents":"keep"};
-const data = await uremot.agents.retire(agentId, retireAgent);
+const data = await uremot.agents.retire(agentId);
 console.log(data);
 ```
 
@@ -204,7 +202,7 @@ console.log(data);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **agentId** | `string` | The agent\&#39;s id. | [Defaults to `undefined`] |
-| **retireAgent** | [RetireAgent](RetireAgent.md) |  | |
+| **retireAgent** | [RetireAgent](RetireAgent.md) |  | [Optional] |
 
 ### Return type
 

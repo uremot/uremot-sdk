@@ -30,7 +30,7 @@ class LaunchInstance(BaseModel):
     """ # noqa: E501
     name: Annotated[str, Field(min_length=1, strict=True, max_length=64)] = Field(description="What to call it.")
     app_id: StrictStr = Field(description="An App from `apps.list`.")
-    idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=64)] = Field(description="Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.")
+    idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=64)] = Field(description="Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.")
     variant: Optional[StrictStr] = Field(default=None, description="The name of one of the App's variants. Default: its first.")
     region: Optional[StrictStr] = Field(default=None, description="A region from `regions.list`, for a desk on Uremot Cloud. Default: your first one.")
     compute_id: Optional[StrictStr] = Field(default=None, description="A machine of yours from `computes.list`. A service needs one.")

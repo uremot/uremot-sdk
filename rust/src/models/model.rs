@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 /// Model : A model an agent can run, and how hard it can think.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Model {
-    /// Use it as `model` in a hire.
+    /// Use it as `model` in a hire. On `opencode` it starts with the provider, and one key can list several: `zai-coding-plan/` is Z.AI's Coding Plan and `zai/` its pay-per-use API. Take the one your key is for.
     #[serde(rename = "id")]
     pub id: String,
     /// Its name, for people.

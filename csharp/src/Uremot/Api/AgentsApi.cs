@@ -102,9 +102,9 @@ namespace Uremot.Api
         /// </remarks>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="agentId">The agent&#39;s id.</param>
-        /// <param name="retireAgent"></param>
+        /// <param name="retireAgent"> (optional)</param>
         /// <returns>Agent</returns>
-        Agent Retire(string agentId, RetireAgent retireAgent);
+        Agent Retire(string agentId, RetireAgent? retireAgent = default);
 
         /// <summary>
         /// Retire an agent
@@ -114,9 +114,9 @@ namespace Uremot.Api
         /// </remarks>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="agentId">The agent&#39;s id.</param>
-        /// <param name="retireAgent"></param>
+        /// <param name="retireAgent"> (optional)</param>
         /// <returns>ApiResponse of Agent</returns>
-        ApiResponse<Agent> RetireWithHttpInfo(string agentId, RetireAgent retireAgent);
+        ApiResponse<Agent> RetireWithHttpInfo(string agentId, RetireAgent? retireAgent = default);
         /// <summary>
         /// Change an agent
         /// </summary>
@@ -230,10 +230,10 @@ namespace Uremot.Api
         /// </remarks>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="agentId">The agent&#39;s id.</param>
-        /// <param name="retireAgent"></param>
+        /// <param name="retireAgent"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Agent</returns>
-        System.Threading.Tasks.Task<Agent> RetireAsync(string agentId, RetireAgent retireAgent, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Agent> RetireAsync(string agentId, RetireAgent? retireAgent = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Retire an agent
@@ -243,10 +243,10 @@ namespace Uremot.Api
         /// </remarks>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="agentId">The agent&#39;s id.</param>
-        /// <param name="retireAgent"></param>
+        /// <param name="retireAgent"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Agent)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Agent>> RetireWithHttpInfoAsync(string agentId, RetireAgent retireAgent, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Agent>> RetireWithHttpInfoAsync(string agentId, RetireAgent? retireAgent = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Change an agent
         /// </summary>
@@ -895,9 +895,9 @@ namespace Uremot.Api
         /// </summary>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="agentId">The agent&#39;s id.</param>
-        /// <param name="retireAgent"></param>
+        /// <param name="retireAgent"> (optional)</param>
         /// <returns>Agent</returns>
-        public Agent Retire(string agentId, RetireAgent retireAgent)
+        public Agent Retire(string agentId, RetireAgent? retireAgent = default)
         {
             Uremot.Client.ApiResponse<Agent> localVarResponse = RetireWithHttpInfo(agentId, retireAgent);
             return localVarResponse.Data;
@@ -908,17 +908,13 @@ namespace Uremot.Api
         /// </summary>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="agentId">The agent&#39;s id.</param>
-        /// <param name="retireAgent"></param>
+        /// <param name="retireAgent"> (optional)</param>
         /// <returns>ApiResponse of Agent</returns>
-        public Uremot.Client.ApiResponse<Agent> RetireWithHttpInfo(string agentId, RetireAgent retireAgent)
+        public Uremot.Client.ApiResponse<Agent> RetireWithHttpInfo(string agentId, RetireAgent? retireAgent = default)
         {
             // verify the required parameter 'agentId' is set
             if (agentId == null)
                 throw new Uremot.Client.ApiException(400, "Missing required parameter 'agentId' when calling AgentsApi->Retire");
-
-            // verify the required parameter 'retireAgent' is set
-            if (retireAgent == null)
-                throw new Uremot.Client.ApiException(400, "Missing required parameter 'retireAgent' when calling AgentsApi->Retire");
 
             Uremot.Client.RequestOptions localVarRequestOptions = new Uremot.Client.RequestOptions();
 
@@ -964,10 +960,10 @@ namespace Uremot.Api
         /// </summary>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="agentId">The agent&#39;s id.</param>
-        /// <param name="retireAgent"></param>
+        /// <param name="retireAgent"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Agent</returns>
-        public async System.Threading.Tasks.Task<Agent> RetireAsync(string agentId, RetireAgent retireAgent, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Agent> RetireAsync(string agentId, RetireAgent? retireAgent = default, System.Threading.CancellationToken cancellationToken = default)
         {
             Uremot.Client.ApiResponse<Agent> localVarResponse = await RetireWithHttpInfoAsync(agentId, retireAgent, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
@@ -978,18 +974,14 @@ namespace Uremot.Api
         /// </summary>
         /// <exception cref="Uremot.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="agentId">The agent&#39;s id.</param>
-        /// <param name="retireAgent"></param>
+        /// <param name="retireAgent"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Agent)</returns>
-        public async System.Threading.Tasks.Task<Uremot.Client.ApiResponse<Agent>> RetireWithHttpInfoAsync(string agentId, RetireAgent retireAgent, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Uremot.Client.ApiResponse<Agent>> RetireWithHttpInfoAsync(string agentId, RetireAgent? retireAgent = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'agentId' is set
             if (agentId == null)
                 throw new Uremot.Client.ApiException(400, "Missing required parameter 'agentId' when calling AgentsApi->Retire");
-
-            // verify the required parameter 'retireAgent' is set
-            if (retireAgent == null)
-                throw new Uremot.Client.ApiException(400, "Missing required parameter 'retireAgent' when calling AgentsApi->Retire");
 
 
             Uremot.Client.RequestOptions localVarRequestOptions = new Uremot.Client.RequestOptions();

@@ -25,7 +25,7 @@ type LaunchInstance struct {
 	Name string `json:"name"`
 	// An App from `apps.list`.
 	AppId string `json:"app_id"`
-	// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.
+	// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.
 	IdempotencyKey string `json:"idempotency_key" validate:"regexp=^[!-~]+$"`
 	// The name of one of the App's variants. Default: its first.
 	Variant *string `json:"variant,omitempty"`

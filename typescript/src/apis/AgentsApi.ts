@@ -81,7 +81,7 @@ export interface AgentsApiRetireRequest {
     /**
      * 
      */
-    retireAgent: RetireAgent;
+    retireAgent?: RetireAgent | undefined;
 }
 
 export interface AgentsApiUpdateRequest {
@@ -282,13 +282,6 @@ export class AgentsApi extends runtime.BaseAPI {
             );
         }
 
-        if (requestParameters['retireAgent'] == null) {
-            throw new runtime.RequiredError(
-                'retireAgent',
-                'Required parameter "retireAgent" was null or undefined when calling retire().'
-            );
-        }
-
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -331,7 +324,7 @@ export class AgentsApi extends runtime.BaseAPI {
      * Ends an agent for good and archives its desk with the files on it. This cannot be undone. Agents it hired itself stay, unless you say otherwise.  Retiring an agent that is already retired succeeds. You can still read it for 90 days.  Needs `agents:write`.
      * Retire an agent
      */
-    async retire(agentId: string, retireAgent: RetireAgent, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Agent> {
+    async retire(agentId: string, retireAgent?: RetireAgent, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Agent> {
         const response = await this.retireRaw({ agentId: agentId, retireAgent: retireAgent }, initOverrides);
         return await response.value();
     }

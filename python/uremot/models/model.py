@@ -27,7 +27,7 @@ class Model(BaseModel):
     """
     A model an agent can run, and how hard it can think.
     """ # noqa: E501
-    id: StrictStr = Field(description="Use it as `model` in a hire.")
+    id: StrictStr = Field(description="Use it as `model` in a hire. On `opencode` it starts with the provider, and one key can list several: `zai-coding-plan/` is Z.AI's Coding Plan and `zai/` its pay-per-use API. Take the one your key is for.")
     name: StrictStr = Field(description="Its name, for people.")
     harness: StrictStr = Field(description="The harness that runs it, such as `claude-code`. A hire with this connection runs it unless it names another.")
     efforts: List[StrictStr] = Field(description="The values `effort` takes with this model, as its harness lists them. Empty: it takes none.")

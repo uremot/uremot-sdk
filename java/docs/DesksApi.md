@@ -177,7 +177,7 @@ public class Example {
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **instanceId** | **String**| The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;. | |
-| **takeScreenshot** | [**TakeScreenshot**](TakeScreenshot.md)|  | |
+| **takeScreenshot** | [**TakeScreenshot**](TakeScreenshot.md)|  | [optional] |
 
 ### Return type
 

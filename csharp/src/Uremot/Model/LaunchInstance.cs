@@ -42,7 +42,7 @@ namespace Uremot.Model
         /// </summary>
         /// <param name="name">What to call it. (required).</param>
         /// <param name="appId">An App from &#x60;apps.list&#x60;. (required).</param>
-        /// <param name="idempotencyKey">Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice. (required).</param>
+        /// <param name="idempotencyKey">Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused. (required).</param>
         /// <param name="variant">The name of one of the App&#39;s variants. Default: its first..</param>
         /// <param name="region">A region from &#x60;regions.list&#x60;, for a desk on Uremot Cloud. Default: your first one..</param>
         /// <param name="computeId">A machine of yours from &#x60;computes.list&#x60;. A service needs one..</param>
@@ -98,9 +98,9 @@ namespace Uremot.Model
         public string AppId { get; set; }
 
         /// <summary>
-        /// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.
+        /// Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.
         /// </summary>
-        /// <value>Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.</value>
+        /// <value>Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.</value>
         [DataMember(Name = "idempotency_key", IsRequired = true, EmitDefaultValue = true)]
         public string IdempotencyKey { get; set; }
 

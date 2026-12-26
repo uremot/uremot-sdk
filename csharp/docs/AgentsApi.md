@@ -303,7 +303,7 @@ catch (ApiException e)
 
 <a id="retire"></a>
 # **Retire**
-> Agent Retire (string agentId, RetireAgent retireAgent)
+> Agent Retire (string agentId, RetireAgent? retireAgent = null)
 
 Retire an agent
 
@@ -326,7 +326,7 @@ namespace Example
         {
             var uremot = new UremotClient(); // reads UREMOT_API_KEY
             var agentId = "agentId_example";  // string | The agent's id.
-            var retireAgent = new RetireAgent(); // RetireAgent | 
+            var retireAgent = new RetireAgent?(); // RetireAgent? |  (optional) 
 
             try
             {
@@ -370,7 +370,7 @@ catch (ApiException e)
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
 | **agentId** | **string** | The agent&#39;s id. |  |
-| **retireAgent** | [**RetireAgent**](RetireAgent.md) |  |  |
+| **retireAgent** | [**RetireAgent?**](RetireAgent?.md) |  | [optional]  |
 
 ### Return type
 

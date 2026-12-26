@@ -396,7 +396,7 @@ public class DesksApi {
     /**
      * Build call for screenshot
      * @param instanceId The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;. (required)
-     * @param takeScreenshot  (required)
+     * @param takeScreenshot  (optional)
      * @param _callback Callback for upload/download progress
      * @return Call to execute
      * @throws ApiException If fail to serialize the request body object
@@ -414,7 +414,7 @@ public class DesksApi {
         <tr><td> 503 </td><td> Uremot cannot answer right now. </td><td>  * Retry-After - Seconds to wait before trying again. <br>  </td></tr>
      </table>
      */
-    public okhttp3.Call screenshotCall(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nonnull TakeScreenshot takeScreenshot, final ApiCallback _callback) throws ApiException {
+    public okhttp3.Call screenshotCall(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nullable TakeScreenshot takeScreenshot, final ApiCallback _callback) throws ApiException {
         String basePath = null;
         // Operation Servers
         String[] localBasePaths = new String[] {  };
@@ -461,15 +461,10 @@ public class DesksApi {
     }
 
     @SuppressWarnings("rawtypes")
-    private okhttp3.Call screenshotValidateBeforeCall(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nonnull TakeScreenshot takeScreenshot, final ApiCallback _callback) throws ApiException {
+    private okhttp3.Call screenshotValidateBeforeCall(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nullable TakeScreenshot takeScreenshot, final ApiCallback _callback) throws ApiException {
         // verify the required parameter 'instanceId' is set
         if (instanceId == null) {
             throw new ApiException("Missing the required parameter 'instanceId' when calling screenshot(Async)");
-        }
-
-        // verify the required parameter 'takeScreenshot' is set
-        if (takeScreenshot == null) {
-            throw new ApiException("Missing the required parameter 'takeScreenshot' when calling screenshot(Async)");
         }
 
         return screenshotCall(instanceId, takeScreenshot, _callback);
@@ -480,7 +475,7 @@ public class DesksApi {
      * Take a screenshot
      * Takes a picture of a desk as it is now. The desk must be running.  A large screen can be too much for &#x60;png&#x60;. You then get &#x60;frame_too_large&#x60;: ask for &#x60;jpeg&#x60;.  Needs &#x60;desks:read&#x60;.
      * @param instanceId The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;. (required)
-     * @param takeScreenshot  (required)
+     * @param takeScreenshot  (optional)
      * @return Screenshot
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -497,7 +492,7 @@ public class DesksApi {
         <tr><td> 503 </td><td> Uremot cannot answer right now. </td><td>  * Retry-After - Seconds to wait before trying again. <br>  </td></tr>
      </table>
      */
-    public Screenshot screenshot(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nonnull TakeScreenshot takeScreenshot) throws ApiException {
+    public Screenshot screenshot(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nullable TakeScreenshot takeScreenshot) throws ApiException {
         ApiResponse<Screenshot> localVarResp = screenshotWithHttpInfo(instanceId, takeScreenshot);
         return localVarResp.getData();
     }
@@ -506,7 +501,7 @@ public class DesksApi {
      * Take a screenshot
      * Takes a picture of a desk as it is now. The desk must be running.  A large screen can be too much for &#x60;png&#x60;. You then get &#x60;frame_too_large&#x60;: ask for &#x60;jpeg&#x60;.  Needs &#x60;desks:read&#x60;.
      * @param instanceId The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;. (required)
-     * @param takeScreenshot  (required)
+     * @param takeScreenshot  (optional)
      * @return ApiResponse&lt;Screenshot&gt;
      * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
      * @http.response.details
@@ -523,7 +518,7 @@ public class DesksApi {
         <tr><td> 503 </td><td> Uremot cannot answer right now. </td><td>  * Retry-After - Seconds to wait before trying again. <br>  </td></tr>
      </table>
      */
-    public ApiResponse<Screenshot> screenshotWithHttpInfo(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nonnull TakeScreenshot takeScreenshot) throws ApiException {
+    public ApiResponse<Screenshot> screenshotWithHttpInfo(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nullable TakeScreenshot takeScreenshot) throws ApiException {
         okhttp3.Call localVarCall = screenshotValidateBeforeCall(instanceId, takeScreenshot, null);
         Type localVarReturnType = new TypeToken<Screenshot>(){}.getType();
         return localVarApiClient.execute(localVarCall, localVarReturnType);
@@ -533,7 +528,7 @@ public class DesksApi {
      * Take a screenshot (asynchronously)
      * Takes a picture of a desk as it is now. The desk must be running.  A large screen can be too much for &#x60;png&#x60;. You then get &#x60;frame_too_large&#x60;: ask for &#x60;jpeg&#x60;.  Needs &#x60;desks:read&#x60;.
      * @param instanceId The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent&#39;s desk, use the agent&#39;s &#x60;instance_id&#x60;. (required)
-     * @param takeScreenshot  (required)
+     * @param takeScreenshot  (optional)
      * @param _callback The callback to be executed when the API call finishes
      * @return The request call
      * @throws ApiException If fail to process the API call, e.g. serializing the request body object
@@ -551,7 +546,7 @@ public class DesksApi {
         <tr><td> 503 </td><td> Uremot cannot answer right now. </td><td>  * Retry-After - Seconds to wait before trying again. <br>  </td></tr>
      </table>
      */
-    public okhttp3.Call screenshotAsync(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nonnull TakeScreenshot takeScreenshot, final ApiCallback<Screenshot> _callback) throws ApiException {
+    public okhttp3.Call screenshotAsync(@jakarta.annotation.Nonnull String instanceId, @jakarta.annotation.Nullable TakeScreenshot takeScreenshot, final ApiCallback<Screenshot> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = screenshotValidateBeforeCall(instanceId, takeScreenshot, _callback);
         Type localVarReturnType = new TypeToken<Screenshot>(){}.getType();

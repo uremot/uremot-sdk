@@ -135,14 +135,12 @@ Takes a picture of a desk as it is now. The desk must be running.  A large scree
 ### Example
 
 ```ts
-import { Uremot, type TakeScreenshot } from '@uremot/sdk';
+import { Uremot } from '@uremot/sdk';
 
 const uremot = new Uremot(); // reads UREMOT_API_KEY
 // string: The id of an Instance whose `kind` is `desk`. For an agent's desk, use the agent's `instance_id`.
 const instanceId = "instanceId_example";
-// TakeScreenshot
-const takeScreenshot: TakeScreenshot = {"format":"jpeg"};
-const data = await uremot.desks.screenshot(instanceId, takeScreenshot);
+const data = await uremot.desks.screenshot(instanceId);
 console.log(data);
 ```
 
@@ -152,7 +150,7 @@ console.log(data);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **instanceId** | `string` | The id of an Instance whose &#x60;kind&#x60; is &#x60;desk&#x60;. For an agent\&#39;s desk, use the agent\&#39;s &#x60;instance_id&#x60;. | [Defaults to `undefined`] |
-| **takeScreenshot** | [TakeScreenshot](TakeScreenshot.md) |  | |
+| **takeScreenshot** | [TakeScreenshot](TakeScreenshot.md) |  | [Optional] |
 
 ### Return type
 

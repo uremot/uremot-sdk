@@ -28,7 +28,7 @@ export interface LaunchInstance {
      */
     app_id: string;
     /**
-     * Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice.
+     * Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused.
      */
     idempotency_key: string;
     /**

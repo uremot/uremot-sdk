@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Name** | **string** | What to call it. | 
 **AppId** | **string** | An App from &#x60;apps.list&#x60;. | 
-**IdempotencyKey** | **string** | Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice. | 
+**IdempotencyKey** | **string** | Your own id for this action, such as an order or ticket number: letters, digits and signs, no spaces. Sending the same one again within a day never does the action twice, and with other content it is refused. | 
 **Variant** | Pointer to **string** | The name of one of the App&#39;s variants. Default: its first. | [optional] 
 **Region** | Pointer to **string** | A region from &#x60;regions.list&#x60;, for a desk on Uremot Cloud. Default: your first one. | [optional] 
 **ComputeId** | Pointer to **string** | A machine of yours from &#x60;computes.list&#x60;. A service needs one. | [optional] 

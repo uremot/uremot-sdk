@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface Model {
     /**
-     * Use it as `model` in a hire.
+     * Use it as `model` in a hire. On `opencode` it starts with the provider, and one key can list several: `zai-coding-plan/` is Z.AI's Coding Plan and `zai/` its pay-per-use API. Take the one your key is for.
      */
     id: string;
     /**
