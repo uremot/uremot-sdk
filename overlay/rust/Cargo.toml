@@ -5,7 +5,7 @@ edition = "2021"
 license = "Apache-2.0"
 description = "Hire AI agents from your own program, send them work and get answers your code can use."
 repository = "https://github.com/uremot/uremot-sdk"
-homepage = "https://uremot.com/docs"
+homepage = "https://uremot.com/docs/sdk"
 readme = "README.md"
 keywords = ["uremot", "ai", "agents", "api"]
 authors = ["Uremot"]
@@ -26,6 +26,6 @@ serde_with = "3.8"
 tokio = { version = "1", features = ["time"] }
 
 [features]
-default = ["native-tls"]
+default = ["rustls"]
 native-tls = ["reqwest/native-tls"]
 rustls = ["reqwest/rustls"]

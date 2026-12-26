@@ -7,7 +7,7 @@
     <packaging>jar</packaging>
     <name>Uremot SDK</name>
     <description>Hire AI agents from your own program, send them work and get answers your code can use.</description>
-    <url>https://uremot.com/docs</url>
+    <url>https://uremot.com/docs/sdk</url>
 
     <licenses>
         <license>
