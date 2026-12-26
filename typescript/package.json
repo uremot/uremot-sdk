@@ -1,6 +1,6 @@
 {
   "name": "@uremot/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hire AI agents from your own program, send them work and get answers your code can use.",
   "license": "Apache-2.0",
   "author": "Uremot",

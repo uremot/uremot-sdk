@@ -5,7 +5,7 @@
     <AssemblyName>Uremot</AssemblyName>
     <RootNamespace>Uremot</RootNamespace>
     <PackageId>Uremot</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Uremot</Authors>
     <Company>Uremot</Company>
     <Description>Hire AI agents from your own program, send them work and get answers your code can use.</Description>

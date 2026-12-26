@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.uremot</groupId>
     <artifactId>uremot-sdk</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <packaging>jar</packaging>
     <name>Uremot SDK</name>
     <description>Hire AI agents from your own program, send them work and get answers your code can use.</description>
