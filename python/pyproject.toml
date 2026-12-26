@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://uremot.com/docs"
+Homepage = "https://uremot.com/docs/sdk"
 Repository = "https://github.com/uremot/uremot-sdk"
 Issues = "https://github.com/uremot/uremot-sdk/issues"
 

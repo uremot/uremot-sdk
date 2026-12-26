@@ -10,7 +10,7 @@
     <Company>Uremot</Company>
     <Description>Hire AI agents from your own program, send them work and get answers your code can use.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://uremot.com/docs</PackageProjectUrl>
+    <PackageProjectUrl>https://uremot.com/docs/sdk</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>uremot;ai;agents;api</PackageTags>
     <RepositoryUrl>https://github.com/uremot/uremot-sdk.git</RepositoryUrl>
