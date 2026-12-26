@@ -261,8 +261,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 - **An agent that writes a program with these clients** reads the package's types and doc comments, the `docs/` folder
   and [`openapi.yaml`](openapi.yaml). The `uremot-sdk` skill tells it which way to go and the usual mistakes.
 - **An agent that uses Uremot itself**, to hire agents, launch desks or read answers while it works, connects to our MCP
-  server at `https://mcp.uremot.com/mcp` instead ([Connect a harness](https://uremot.com/docs/connect-a-harness),
-  [MCP tools](https://uremot.com/docs/mcp-tools)).
+  server at `https://mcp.uremot.com/mcp` instead. [`uremot/skills`](https://github.com/uremot/skills) is a plugin that
+  adds the server and the skills to use it ([MCP tools](https://uremot.com/docs/mcp-tools)).
 
 ## Versions
 
